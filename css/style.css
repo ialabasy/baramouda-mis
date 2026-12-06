@@ -383,3 +383,22 @@ html[dir=rtl] .nav.on{box-shadow:inset -3px 0 0 var(--brand)}
   .qty{max-width:420px}
 }
 @media (min-width:1300px){.fbody{grid-template-columns:repeat(3,minmax(0,1fr))}.fbody>.act{grid-column:span 1}}
+
+/* intake 3-choice row */
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.f3 .fbtn{margin:0;font-size:14px;padding:10px 6px;flex-direction:column;gap:4px;min-height:64px}
+/* manager menu: full sidebar on laptop, dropdown on mobile */
+.nav-toggle{display:none}
+@media (max-width:860px){
+ .rail{position:sticky;top:0;z-index:40;flex-wrap:nowrap;gap:8px;padding:8px 12px}
+ .rail .logo{padding:2px 4px}.rail .logo>span{display:none}
+ .nav-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:600 14px/1 inherit}
+ .nav-toggle span{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .nav-toggle svg:last-child{transition:transform .2s}
+ .rail.open .nav-toggle svg:last-child{transform:rotate(180deg)}
+ .navlist{display:none;position:absolute;left:8px;right:8px;top:calc(100% + 6px);background:var(--g-900);border-radius:14px;padding:6px 8px 10px;box-shadow:0 18px 40px rgba(0,0,0,.28);max-height:75vh;overflow:auto}
+ .rail.open .navlist{display:block}
+ .navlist .nav-sec{display:block}
+ .navlist .nav{width:100%;height:44px}
+ .rail-foot{flex:none}
+}

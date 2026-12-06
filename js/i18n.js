@@ -21,19 +21,19 @@ en: {
   stRejected:"Not accepted", kgReceived:"kg received", driverLbl:"Driver", dateLbl:"Date",
   // driver
   dToday:"My pickups", dTodayD:"Waste I need to collect", dHistory:"My finished pickups", dNone:"No pickups waiting. Good job!",
-  dCall:"Call", dPicked:"Picked up – enter kg", dCant:"Can't collect", dEnterKg:"How many kg did you load?",
+  dCall:"Call", dPicked:"Collected – taking it to Baramouda", dCant:"Can't collect", dEnterKg:"How many kg did you load?",
   dDeliver:"Delivered to the plant", dWhy:"Why can't you collect?", dSave:"Save", dSaved:"Saved. Thank you!",
   r1:"Waste not separated", r2:"Mixed with plastic or chemicals", r3:"Waste already burned", r4:"Vendor not there", r5:"Too little waste",
   // worker
-  wReceive:"Check delivered waste", wReceiveD:"Check quality and accept what arrived", wBatches:"Batches", wBatchesD:"Start and finish processing",
-  wNoneRecv:"Nothing waiting to be checked.", wBrought:"Brought", wAllGood:"All good", wPart:"Part is bad", wReject:"Reject all",
+  wReceive:"Check delivered waste", wReceiveD:"Confirm arrival, weigh and inspect", wBatches:"Batches", wBatchesD:"Start and finish processing",
+  wNoneRecv:"No trucks on the way right now.", wBrought:"Brought", wAllGood:"All good", wPart:"Part is bad", wReject:"Reject all",
   wGoodKg:"How many kg are good?", wNewBatch:"Start a new batch", wPickLines:"Choose the waste to put in the batch",
   wStart:"Start batch", wFinish:"Finish batch", wProblem:"Report a problem", wWhatMade:"What did this batch make?",
   wMadeKg:"kg made", wSaveFinish:"Save and finish", wNoReady:"No accepted waste is waiting for a batch.",
   wActive:"Running batches", wInBatch:"kg in batch", wStarted:"Started", wAddStart:"Add waste and start",
   p1:"Too wet", p2:"Temperature too low", p3:"Bad smell / wrong mix", p4:"Machine broken",
   // statuses
-  "Requested":"Requested","Scheduled":"Scheduled","Delivered":"Delivered","Rejected - Request":"Rejected (request)","Rejected - On Site":"Rejected (on site)",
+  "Requested":"Requested","Scheduled":"Scheduled","Collected":"On the way","Delivered":"Delivered","Rejected - Request":"Rejected (request)","Rejected - On Site":"Rejected (on site)",
   "Pending":"Pending","Accepted":"Accepted","Partially Accepted":"Partly accepted","Rejected":"Rejected",
   "Completed":"Completed","In Progress":"In progress","Issue":"Issue","Planned":"Planned","Dispatched":"Dispatched","In Storage":"In storage",
   kg:"kg"
@@ -57,17 +57,17 @@ ar: {
   vNone:"لسه مفيش طلبات.", stSent:"اتبعت", stSched:"اتحدد ميعاد", stCollected:"اتجمع", stDone:"اتستلم",
   stRejected:"مرفوض", kgReceived:"كيلو اتستلم", driverLbl:"السواق", dateLbl:"التاريخ",
   dToday:"مشاويري", dTodayD:"مخلفات لازم أجمعها", dHistory:"مشاوير خلصتها", dNone:"مفيش مشاوير دلوقتي. عاش!",
-  dCall:"اتصل", dPicked:"جمعت - اكتب الكيلو", dCant:"مش قادر أجمع", dEnterKg:"حمّلت كام كيلو؟",
+  dCall:"اتصل", dPicked:"جمعت – رايح بيها على براموده", dCant:"مش قادر أجمع", dEnterKg:"حمّلت كام كيلو؟",
   dDeliver:"وصّلت للمصنع", dWhy:"ليه مش قادر تجمع؟", dSave:"حفظ", dSaved:"اتحفظ. شكراً!",
   r1:"المخلفات مش متفرزة", r2:"فيها بلاستيك أو كيماويات", r3:"المخلفات اتحرقت", r4:"المورد مش موجود", r5:"الكمية قليلة",
-  wReceive:"افحص المخلفات اللي وصلت", wReceiveD:"افحص الجودة واقبل اللي وصل", wBatches:"الدفعات", wBatchesD:"ابدأ وخلّص التصنيع",
-  wNoneRecv:"مفيش حاجة مستنية فحص.", wBrought:"وصل", wAllGood:"كله سليم", wPart:"جزء بايظ", wReject:"ارفض الكل",
+  wReceive:"افحص المخلفات اللي وصلت", wReceiveD:"أكّد الوصول، اوزن وافحص", wBatches:"الدفعات", wBatchesD:"ابدأ وخلّص التصنيع",
+  wNoneRecv:"مفيش عربيات في الطريق دلوقتي.", wBrought:"وصل", wAllGood:"كله سليم", wPart:"جزء بايظ", wReject:"ارفض الكل",
   wGoodKg:"كام كيلو سليم؟", wNewBatch:"ابدأ دفعة جديدة", wPickLines:"اختار المخلفات اللي هتدخل الدفعة",
   wStart:"ابدأ الدفعة", wFinish:"خلّص الدفعة", wProblem:"بلّغ عن مشكلة", wWhatMade:"الدفعة طلّعت إيه؟",
   wMadeKg:"كيلو اتعمل", wSaveFinish:"احفظ وخلّص", wNoReady:"مفيش مخلفات مقبولة مستنية دفعة.",
   wActive:"دفعات شغالة", wInBatch:"كيلو في الدفعة", wStarted:"بدأت", wAddStart:"ضيف مخلفات وابدأ",
   p1:"مبلولة زيادة", p2:"الحرارة واطية", p3:"ريحة وحشة / خلطة غلط", p4:"الماكينة عطلانة",
-  "Requested":"مطلوب","Scheduled":"اتحدد ميعاد","Delivered":"اتسلّم","Rejected - Request":"مرفوض (الطلب)","Rejected - On Site":"مرفوض (في الموقع)",
+  "Requested":"مطلوب","Scheduled":"اتحدد ميعاد","Collected":"في الطريق","Delivered":"اتسلّم","Rejected - Request":"مرفوض (الطلب)","Rejected - On Site":"مرفوض (في الموقع)",
   "Pending":"مستني","Accepted":"مقبول","Partially Accepted":"مقبول جزئياً","Rejected":"مرفوض",
   "Completed":"خلصت","In Progress":"شغالة","Issue":"فيها مشكلة","Planned":"مخططة","Dispatched":"اتشحنت","In Storage":"في المخزن",
   kg:"كيلو"
@@ -108,5 +108,5 @@ Object.assign(window.I18N.ar,{
   open:"مفتوح",received:"اتستلم",kgTotal:"كيلو اتسلّم",today:"عليّا",done:"خلصت",waiting:"مستني",running:"شغالة",
   signOut:"خروج"
 });
-Object.assign(window.I18N.en,{ready:"Ready to process",readyD:"load(s) ready to process",wIssues:"Problems",wPlannedFor:"Planned for",wFixed:"Problem fixed – continue",wFixedNote:"Fixed earlier",wTooMuch:"Output cannot be more than the input:"});
-Object.assign(window.I18N.ar,{ready:"جاهز للدفعة",readyD:"حمولات جاهزة للتصنيع",wIssues:"مشاكل",wPlannedFor:"مخططة يوم",wFixed:"المشكلة اتحلت – كمّل",wFixedNote:"اتحلت قبل كده",wTooMuch:"الناتج مينفعش يكون أكتر من الداخل:"});
+Object.assign(window.I18N.en,{ready:"Ready to process",readyD:"load(s) ready to process",wIssues:"Problems",wPlannedFor:"Planned for",wFixed:"Problem fixed – continue",wFixedNote:"Fixed earlier",wTooMuch:"Output cannot be more than the input:",pickupOn:"Pickup",dOnWay:"Saved – drive safe to Baramouda",wArriving:"Trucks on the way",wConfirm:"Truck arrived – weigh & check",wWeighCheck:"Weigh and check the waste",wWeigh:"Weight on the scale (kg)",wInspect:"Is it good for processing?",wSendProc:"Save – send good waste to processing",wSentProc:"Saved. Good waste sent to processing.",wNeedKg:"Enter the weight for every waste",wNeedCheck:"Choose good / part bad / reject for every waste"});
+Object.assign(window.I18N.ar,{ready:"جاهز للدفعة",readyD:"حمولات جاهزة للتصنيع",wIssues:"مشاكل",wPlannedFor:"مخططة يوم",wFixed:"المشكلة اتحلت – كمّل",wFixedNote:"اتحلت قبل كده",wTooMuch:"الناتج مينفعش يكون أكتر من الداخل:",pickupOn:"ميعاد الجمع",dOnWay:"اتحفظ – توصل بالسلامة",wArriving:"عربيات في الطريق",wConfirm:"العربية وصلت – اوزن وافحص",wWeighCheck:"اوزن وافحص المخلفات",wWeigh:"الوزن على الميزان (كيلو)",wInspect:"تنفع للتصنيع؟",wSendProc:"احفظ – ابعت السليم للتصنيع",wSentProc:"اتحفظ. السليم راح للتصنيع.",wNeedKg:"اكتب الوزن لكل نوع",wNeedCheck:"اختار سليم / جزء بايظ / ارفض لكل نوع"});
