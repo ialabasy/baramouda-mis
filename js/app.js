@@ -101,7 +101,7 @@ VIEWS.signin=p=>{const r=p.role||"manager";const k=kpis();
  <section class="si-form">
   <div class="si-top"><button class="btn sec sm" onclick="BM.lang()">${ic("languages",15)} ${S.lang==="en"?"العربية":"English"}</button></div>
   <div class="si-card">
-   <img class="logo-img" src="${LOGO_FULL}" alt="Baramouda – For Sustainable Solutions" style="height:92px;margin-bottom:26px" onerror="this.style.display='none'">
+   <img class="logo-img" src="${LOGO_FULL}" alt="Baramouda – For Sustainable Solutions" onerror="this.style.display='none'">
    <h2>${t("signIn")}</h2><p class="lead">${t("signLead")}</p>
    <div class="lbl">${t("workspace")}</div>
    <div class="ws">${ROLES.map(([id,i])=>`<button class="${r===id?"on":""}" onclick="BM.go('signin',{role:'${id}'})"><span class="ib">${ic(i,19)}</span><span><b>${t(RTXT[id][0])}</b><span>${t(RTXT[id][1])}</span></span></button>`).join("")}</div>

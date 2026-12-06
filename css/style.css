@@ -322,7 +322,7 @@ table.t tfoot td{background:#F8FAF9;font-weight:700;border-top:1px solid var(--l
 /* ---------- responsive ---------- */
 @media (max-width:1100px){.kgrid,.k2{grid-template-columns:repeat(2,minmax(0,1fr))}.c8,.c4,.c6{grid-column:span 12}.rep-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ap{grid-template-columns:1fr}}
 @media (max-width:860px){
-  .signin{grid-template-columns:1fr}.si-brand{display:none}.si-form{padding:20px 22px;min-height:100vh}.si-card .logo-img{display:block!important;height:76px!important;margin:0 auto 22px!important}.si-card h2,.si-card .lead{text-align:center}
+  .signin{grid-template-columns:1fr}.si-brand{display:none}.si-form{padding:20px 22px;min-height:100vh}.si-card .logo-img{height:112px;margin:0 auto 24px}.si-card h2,.si-card .lead{text-align:center}
   .shell{grid-template-columns:1fr}.rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;padding:10px}
   .rail .logo{padding:4px 8px}.nav-sec,.rail-foot b+span,.rail-foot b,.rail .note{display:none}.nav{width:auto;height:36px}.rail-foot{margin:0;border:0;padding:0;margin-inline-start:auto}
   .top{position:static;padding:0 16px}.search{display:none}.page{padding:16px}.rep-grid{grid-template-columns:1fr}
@@ -344,4 +344,7 @@ html[dir=rtl] .nav.on{box-shadow:inset -3px 0 0 var(--brand)}
 .note{font-size:11px;color:var(--mut);opacity:.85}
 .rail .note{color:#8FAE96;padding:8px 10px 0}
 
-.si-card .logo-img{display:none}
+.si-card .logo-img{display:block;height:128px;margin:0 auto 30px}
+.si-card h2,.si-card .lead{text-align:center}
+.si-brand>.logo{display:none}
+.si-card{margin:24px auto auto}
