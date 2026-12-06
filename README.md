@@ -11,9 +11,13 @@ A working prototype of the management information system for **Baramouda**, an E
 | User | What they do | Design |
 |---|---|---|
 | **Manager** | KPI dashboard against targets, approve / reject vendor requests and assign drivers, collections, batches, products, 9 reports (print / CSV), vendor master data | Full desktop dashboard |
-| **Vendor** | Request a pickup by tapping pictures of the waste, follow each request step by step | Big buttons, icons, Arabic / English |
+| **Vendor** | Request a pickup by tapping pictures of the waste, follow each request step by step | Mobile app layout, big buttons, pictures, Arabic / English |
 | **Collection employee (driver)** | See assigned pickups, call the vendor, enter kg loaded, or record why the waste could not be collected | Big buttons, +/- kg steppers, Arabic / English |
 | **Processing worker** | Check delivered waste (all good / part bad / reject), start batches, record the Baramouda products made, report problems | Big buttons, icons, Arabic / English |
+
+## Branding
+
+Uses the Baramouda logo and brand greens (#22B24C, #2A532B). This is a student course prototype, not an official Baramouda system.
 
 ## Data
 

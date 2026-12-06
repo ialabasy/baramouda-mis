@@ -81,3 +81,32 @@ window.PRODUCTS = [
   {n:"Huma Plus",ic:"🟤"},{n:"Huma Plus Pro",ic:"🟫"},{n:"Fulvex",ic:"🧪"},{n:"Organic compost",ic:"🌱"},
   {n:"Bio Spark",ic:"✨"},{n:"Brix Plus",ic:"🍯"},{n:"Bio Nitro Balance",ic:"💧"},{n:"Bio Nitrofix",ic:"🦠"}
 ];
+/* labels added for the sign-in screen and the field-app tab bar */
+Object.assign(window.I18N.en,{
+  siHead:"Waste-to-value operations, from farm gate to finished product.",
+  siText:"Track every vendor request, pickup, intake inspection and processing batch in one place, and see performance against target.",
+  siP1:"Vendor requests & pickups",siP1d:"Vendors request, managers schedule, drivers collect.",
+  siP2:"Intake & processing",siP2d:"Weigh, inspect and batch waste into Baramouda products.",
+  siP3:"KPIs & reports",siP3d:"Rejection, yield and processing time against targets.",
+  siStat1:"kg collected",siStat2:"recycling yield",siStat3:"active vendors",
+  signIn:"Sign in",signLead:"Choose your workspace and account to continue.",workspace:"Workspace",account:"Account",chooseAcc:"Select an account…",cont:"Continue",
+  demoNote:"Prototype environment with sample data. No password needed.",
+  tHome:"Home",tNew:"New request",tMine:"My requests",tPickups:"Pickups",tHistory:"History",tIntake:"Intake",tBatches:"Batches",
+  open:"Open",received:"Received",kgTotal:"kg delivered",today:"Assigned",done:"Done",waiting:"Waiting",running:"Running",
+  signOut:"Sign out"
+});
+Object.assign(window.I18N.ar,{
+  siHead:"تشغيل دورة المخلفات، من المزرعة حتى المنتج النهائي.",
+  siText:"تابع كل طلب مورد وكل مشوار جمع وكل فحص استلام وكل دفعة تصنيع في مكان واحد، وشوف الأداء مقارنة بالمستهدف.",
+  siP1:"طلبات الموردين والجمع",siP1d:"المورد يطلب، المدير يحدد الميعاد، السواق يجمع.",
+  siP2:"الاستلام والتصنيع",siP2d:"وزن وفحص المخلفات وتحويلها لمنتجات برمودة.",
+  siP3:"المؤشرات والتقارير",siP3d:"نسبة الرفض والإنتاجية ووقت التصنيع مقابل المستهدف.",
+  siStat1:"كيلو اتجمع",siStat2:"نسبة الإنتاج",siStat3:"مورد نشط",
+  signIn:"تسجيل الدخول",signLead:"اختار مساحة العمل والحساب.",workspace:"مساحة العمل",account:"الحساب",chooseAcc:"اختار حساب…",cont:"دخول",
+  demoNote:"نسخة تجريبية ببيانات نموذجية. مفيش كلمة سر.",
+  tHome:"الرئيسية",tNew:"طلب جديد",tMine:"طلباتي",tPickups:"المشاوير",tHistory:"اللي خلص",tIntake:"الاستلام",tBatches:"الدفعات",
+  open:"مفتوح",received:"اتستلم",kgTotal:"كيلو اتسلّم",today:"عليّا",done:"خلصت",waiting:"مستني",running:"شغالة",
+  signOut:"خروج"
+});
+Object.assign(window.I18N.en,{ready:"Ready for batch",readyD:"accepted lines ready"});
+Object.assign(window.I18N.ar,{ready:"جاهز للدفعة",readyD:"سطور مقبولة جاهزة"});
