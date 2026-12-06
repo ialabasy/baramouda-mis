@@ -8,7 +8,7 @@ en: {
   roleManager:"Manager", roleManagerD:"Dashboard, KPIs, approve requests, reports",
   roleVendor:"Vendor", roleVendorD:"Ask for a waste pickup and follow it",
   roleDriver:"Collection employee", roleDriverD:"See my pickups and record the kg",
-  roleWorker:"Processing worker", roleWorkerD:"Check delivered waste, run batches",
+  roleWorker:"Plant staff", roleWorkerD:"Receiving or processing employee",
   pickVendor:"Choose your farm / company", pickDriver:"Choose your name", pickWorker:"Choose your name", pickManager:"Choose your name",
   switchUser:"Switch user", back:"← Back", hello:"Hello",
   flow1:"Vendor request", flow2:"Collection", flow3:"Receiving", flow4:"Processing", flow5:"Product", flow6:"KPIs",
@@ -25,7 +25,7 @@ en: {
   dDeliver:"Delivered to the plant", dWhy:"Why can't you collect?", dSave:"Save", dSaved:"Saved. Thank you!",
   r1:"Waste not separated", r2:"Mixed with plastic or chemicals", r3:"Waste already burned", r4:"Vendor not there", r5:"Too little waste",
   // worker
-  wReceive:"Check delivered waste", wReceiveD:"Weigh and accept what arrived", wBatches:"Batches", wBatchesD:"Start and finish processing",
+  wReceive:"Check delivered waste", wReceiveD:"Check quality and accept what arrived", wBatches:"Batches", wBatchesD:"Start and finish processing",
   wNoneRecv:"Nothing waiting to be checked.", wBrought:"Brought", wAllGood:"All good", wPart:"Part is bad", wReject:"Reject all",
   wGoodKg:"How many kg are good?", wNewBatch:"Start a new batch", wPickLines:"Choose the waste to put in the batch",
   wStart:"Start batch", wFinish:"Finish batch", wProblem:"Report a problem", wWhatMade:"What did this batch make?",
@@ -46,7 +46,7 @@ ar: {
   roleManager:"المدير", roleManagerD:"لوحة المؤشرات والموافقات والتقارير",
   roleVendor:"المورّد", roleVendorD:"اطلب جمع المخلفات وتابع الطلب",
   roleDriver:"موظف الجمع", roleDriverD:"مشاويري وتسجيل الكيلوهات",
-  roleWorker:"عامل التصنيع", roleWorkerD:"فحص المخلفات وتشغيل الدفعات",
+  roleWorker:"عمال المصنع", roleWorkerD:"موظف استلام أو تصنيع",
   pickVendor:"اختار المزرعة / الشركة", pickDriver:"اختار اسمك", pickWorker:"اختار اسمك", pickManager:"اختار اسمك",
   switchUser:"تغيير المستخدم", back:"→ رجوع", hello:"أهلاً",
   flow1:"طلب المورد", flow2:"الجمع", flow3:"الاستلام", flow4:"التصنيع", flow5:"المنتج", flow6:"المؤشرات",
@@ -60,7 +60,7 @@ ar: {
   dCall:"اتصل", dPicked:"جمعت - اكتب الكيلو", dCant:"مش قادر أجمع", dEnterKg:"حمّلت كام كيلو؟",
   dDeliver:"وصّلت للمصنع", dWhy:"ليه مش قادر تجمع؟", dSave:"حفظ", dSaved:"اتحفظ. شكراً!",
   r1:"المخلفات مش متفرزة", r2:"فيها بلاستيك أو كيماويات", r3:"المخلفات اتحرقت", r4:"المورد مش موجود", r5:"الكمية قليلة",
-  wReceive:"افحص المخلفات اللي وصلت", wReceiveD:"اوزن واقبل اللي وصل", wBatches:"الدفعات", wBatchesD:"ابدأ وخلّص التصنيع",
+  wReceive:"افحص المخلفات اللي وصلت", wReceiveD:"افحص الجودة واقبل اللي وصل", wBatches:"الدفعات", wBatchesD:"ابدأ وخلّص التصنيع",
   wNoneRecv:"مفيش حاجة مستنية فحص.", wBrought:"وصل", wAllGood:"كله سليم", wPart:"جزء بايظ", wReject:"ارفض الكل",
   wGoodKg:"كام كيلو سليم؟", wNewBatch:"ابدأ دفعة جديدة", wPickLines:"اختار المخلفات اللي هتدخل الدفعة",
   wStart:"ابدأ الدفعة", wFinish:"خلّص الدفعة", wProblem:"بلّغ عن مشكلة", wWhatMade:"الدفعة طلّعت إيه؟",
@@ -108,5 +108,5 @@ Object.assign(window.I18N.ar,{
   open:"مفتوح",received:"اتستلم",kgTotal:"كيلو اتسلّم",today:"عليّا",done:"خلصت",waiting:"مستني",running:"شغالة",
   signOut:"خروج"
 });
-Object.assign(window.I18N.en,{ready:"Ready for batch",readyD:"accepted lines ready"});
-Object.assign(window.I18N.ar,{ready:"جاهز للدفعة",readyD:"سطور مقبولة جاهزة"});
+Object.assign(window.I18N.en,{ready:"Ready to process",readyD:"load(s) ready to process",wIssues:"Problems",wPlannedFor:"Planned for",wFixed:"Problem fixed – continue",wFixedNote:"Fixed earlier",wTooMuch:"Output cannot be more than the input:"});
+Object.assign(window.I18N.ar,{ready:"جاهز للدفعة",readyD:"حمولات جاهزة للتصنيع",wIssues:"مشاكل",wPlannedFor:"مخططة يوم",wFixed:"المشكلة اتحلت – كمّل",wFixedNote:"اتحلت قبل كده",wTooMuch:"الناتج مينفعش يكون أكتر من الداخل:"});

@@ -194,14 +194,18 @@ VIEWS.driverCant=p=>fshell(DT,"driverHome",`<div class="ftitle">${back("driverHo
 BM.dReject=(cid,r)=>{if(!r)return;const c=C(cid);c.CollectionStatus="Rejected - On Site";c.RejectionReason=I18N.en[r];linesOf(cid).forEach(l=>l.IntakeStatus="Rejected");save();toast(t("dSaved"));go("driverHome",{});};
 
 /* ---------------- PLANT WORKER ---------------- */
-const WTB=[["workerHome","house","tHome"],["workerReceive","inbox","tIntake"],["workerBatches","boxes","tBatches"]];
-VIEWS.workerHome=()=>{const act=db.ProcessingBatch.filter(b=>b.ProcessingStatus!=="Completed");const P=pendingIntake().length;
- return fshell(WTB,"workerHome",`<div class="stats3"><div><b>${P}</b><span>${t("waiting")}</span></div><div><b>${act.length}</b><span>${t("running")}</span></div><div><b>${readyLines().length}</b><span>${t("ready")}</span></div></div>
- <button class="act main" onclick="BM.go('workerReceive',{})"><span class="ib">${ic("inbox",30)}</span><span><b>${t("wReceive")}</b><span>${t("wReceiveD")}</span></span>${P?`<span class="cnt">${P}</span>`:""}</button>
- <button class="act amber" onclick="BM.go('workerBatches',{})"><span class="ib">${ic("boxes",28)}</span><span><b>${t("wBatches")}</b><span>${t("wBatchesD")}</span></span>${act.length?`<span class="cnt">${act.length}</span>`:""}</button>
- <button class="act" onclick="BM.go('workerNew',{sel:[]})"><span class="ib">${ic("play",26)}</span><span><b>${t("wNewBatch")}</b><span>${readyLines().length} ${t("readyD")}</span></span></button>`);};
+const isProc=()=>{const e=byId("Employee","EmployeeID",S.uid);return !!e&&e.Role==="Processing Employee";};
+const wtb=()=>isProc()?[["workerHome","house","tHome"],["workerBatches","boxes","tBatches"]]:[["workerHome","house","tHome"],["workerReceive","inbox","tIntake"]];
+VIEWS.workerHome=()=>{const act=db.ProcessingBatch.filter(b=>b.ProcessingStatus!=="Completed");const P=pendingIntake().length,R=readyLines();
+ if(!isProc()){const td=db.CollectionWaste.filter(l=>l.IntakeStatus!=="Pending"&&l.AcceptedQuantity!=null);
+  return fshell(wtb(),"workerHome",`<div class="stats3"><div><b>${P}</b><span>${t("waiting")}</span></div><div><b>${R.length}</b><span>${t("ready")}</span></div><div><b>${n0(Math.round(sum(R,l=>l.AcceptedQuantity)))}</b><span>${t("kg")}</span></div></div>
+ <button class="act main" onclick="BM.go('workerReceive',{})"><span class="ib">${ic("inbox",30)}</span><span><b>${t("wReceive")}</b><span>${t("wReceiveD")}</span></span>${P?`<span class="cnt">${P}</span>`:""}</button>`);}
+ const iss=act.filter(b=>b.ProcessingStatus==="Issue").length;
+ return fshell(wtb(),"workerHome",`<div class="stats3"><div><b>${R.length}</b><span>${t("ready")}</span></div><div><b>${act.length}</b><span>${t("running")}</span></div><div><b>${iss}</b><span>${t("wIssues")}</span></div></div>
+ <button class="act main" onclick="BM.go('workerNew',{sel:[]})"><span class="ib">${ic("play",28)}</span><span><b>${t("wNewBatch")}</b><span>${R.length} ${t("readyD")}</span></span>${R.length?`<span class="cnt">${R.length}</span>`:""}</button>
+ <button class="act amber" onclick="BM.go('workerBatches',{})"><span class="ib">${ic("boxes",28)}</span><span><b>${t("wBatches")}</b><span>${t("wBatchesD")}</span></span>${act.length?`<span class="cnt">${act.length}</span>`:""}</button>`);};
 VIEWS.workerReceive=p=>{const P=pendingIntake();
- return fshell(WTB,"workerReceive",`<div class="ftitle"><h2>${t("wReceive")}</h2></div>
+ return fshell(wtb(),"workerReceive",`<div class="ftitle"><h2>${t("wReceive")}</h2></div>
  ${P.length?P.map(l=>{const c=C(l.CollectionID_FK);return `<div class="fc"><div class="fc-h"><span class="id">${l.CollectionWasteID}</span>${st(l.IntakeStatus)}</div>
   <ul class="wl" style="margin:0"><li style="border:0;padding-top:0">${pic(l.WasteTypeID_FK)}<span><b style="margin:0;display:block">${esc(wtName(l.WasteTypeID_FK))}</b><span class="mut" style="font-size:13px">${esc(V(c.VendorID_FK).VendorName)}</span></span><b>${n0(l.ActualQuantity)} ${t("kg")}</b></li></ul>
   ${p.part===l.CollectionWasteID?`<p style="font-weight:700;margin:10px 0 0">${t("wGoodKg")}</p>${qty("g_"+l.CollectionWasteID,l.ActualQuantity)}<button class="fbtn warn" onclick="BM.wAccept('${l.CollectionWasteID}','part')">${t("dSave")}</button>`
@@ -214,17 +218,17 @@ BM.wAccept=(id,mode)=>{const l=byId("CollectionWaste","CollectionWasteID",id);
   l.AcceptedQuantity=v;l.IntakeStatus=v===l.ActualQuantity?"Accepted":v===0?"Rejected":"Partially Accepted";}
  save();toast(t("dSaved"));go("workerReceive",{});};
 VIEWS.workerBatches=()=>{const act=db.ProcessingBatch.filter(b=>b.ProcessingStatus!=="Completed");
- return fshell(WTB,"workerBatches",`<div class="ftitle"><h2>${t("wActive")}</h2></div>
+ return fshell(wtb(),"workerBatches",`<div class="ftitle"><h2>${t("wActive")}</h2></div>
  ${act.map(b=>{const L=db.CollectionWaste.filter(l=>l.BatchID_FK===b.BatchID);return `<div class="fc"><div class="fc-h"><span class="id" style="font-size:17px">${b.BatchID}</span>${st(b.ProcessingStatus)}</div>
-  <div class="meta"><span>${ic("calendar",14)} ${t("wStarted")} ${fmtD(b.StartDate)}</span><span>${ic("weight",14)} ${n0(b.QuantityProcessed)} ${t("wInBatch")}</span></div>
+  <div class="meta"><span>${ic("calendar",14)} ${t(b.ProcessingStatus==="Planned"?"wPlannedFor":"wStarted")} ${fmtD(b.StartDate)}</span>${b.QuantityProcessed?`<span>${ic("weight",14)} ${n0(b.QuantityProcessed)} ${t("wInBatch")}</span>`:""}</div>
   ${L.length?`<ul class="wl">${L.map(l=>`<li>${pic(l.WasteTypeID_FK)}<span>${esc(wtName(l.WasteTypeID_FK))}</span><b>${n0(l.AcceptedQuantity)}</b></li>`).join("")}</ul>`:""}
-  ${b.ProcessingIssue?`<div class="reason">${ic("triangle-alert",17)} ${esc(b.ProcessingIssue)}</div>`:""}
+  ${b.ProcessingIssue?(b.ProcessingStatus==="Issue"?`<div class="reason">${ic("triangle-alert",17)} ${esc(b.ProcessingIssue)}</div>`:`<p class="mut" style="font-size:13px;margin:10px 0 0">${ic("circle-check",14)} ${t("wFixedNote")}: ${esc(b.ProcessingIssue)}</p>`):""}
   ${!b.QuantityProcessed?`<button class="fbtn" onclick="BM.go('workerNew',{sel:[],bid:'${b.BatchID}'})">${ic("play",20)} ${t("wAddStart")}</button>`
-  :`<button class="fbtn" onclick="BM.go('workerFinish',{bid:'${b.BatchID}',sel:{}})">${ic("circle-check",22)} ${t("wFinish")}</button><button class="fbtn sec" onclick="BM.go('workerProblem',{bid:'${b.BatchID}'})">${ic("triangle-alert",20)} ${t("wProblem")}</button>`}</div>`;}).join("")}
+  :b.ProcessingStatus==="Issue"?`<button class="fbtn" onclick="BM.wResume('${b.BatchID}')">${ic("play",20)} ${t("wFixed")}</button>`:`<button class="fbtn" onclick="BM.go('workerFinish',{bid:'${b.BatchID}',sel:{}})">${ic("circle-check",22)} ${t("wFinish")}</button><button class="fbtn sec" onclick="BM.go('workerProblem',{bid:'${b.BatchID}'})">${ic("triangle-alert",20)} ${t("wProblem")}</button>`}</div>`;}).join("")}
  <button class="fbtn sec" onclick="BM.go('workerNew',{sel:[]})">${ic("plus",20)} ${t("wNewBatch")}</button>`);};
 VIEWS.workerNew=p=>{const R=readyLines(),sel=p.sel||[];const tot=sum(R.filter(l=>sel.includes(l.CollectionWasteID)),l=>l.AcceptedQuantity);
- return fshell(WTB,"workerBatches",`<div class="ftitle">${back("workerBatches")}<h2>${p.bid?p.bid+" · ":""}${t("wPickLines")}</h2></div>
- ${R.length?`<div class="pics">${R.map(l=>`<button class="pic-t ${sel.includes(l.CollectionWasteID)?"on":""}" onclick="BM.wTog('${l.CollectionWasteID}')">${pic(l.WasteTypeID_FK)}${esc(wtName(l.WasteTypeID_FK))}<small>${n0(l.AcceptedQuantity)} ${t("kg")} · ${l.CollectionWasteID}</small></button>`).join("")}</div>
+ return fshell(wtb(),"workerBatches",`<div class="ftitle">${back("workerBatches")}<h2>${p.bid?p.bid+" · ":""}${t("wPickLines")}</h2></div>
+ ${R.length?`<div class="pics">${R.map(l=>`<button class="pic-t ${sel.includes(l.CollectionWasteID)?"on":""}" onclick="BM.wTog('${l.CollectionWasteID}')">${pic(l.WasteTypeID_FK)}${esc(wtName(l.WasteTypeID_FK))}<small>${n0(l.AcceptedQuantity)} ${t("kg")} · ${esc(V(C(l.CollectionID_FK).VendorID_FK).VendorName)}</small></button>`).join("")}</div>
  <button class="fbtn sticky" ${sel.length?"":"disabled"} onclick="BM.wStart()">${ic("play",20)} ${t("wStart")}${sel.length?` (${n0(tot)} ${t("kg")})`:""}</button>`:`<p class="mut">${t("wNoReady")}</p>`}`);};
 BM.wTog=id=>keepY(()=>{const s=S.p.sel=S.p.sel||[];const i=s.indexOf(id);i>=0?s.splice(i,1):s.push(id);});
 BM.wStart=()=>{const sel=S.p.sel||[];if(!sel.length)return;let b=S.p.bid?B(S.p.bid):null;
@@ -233,18 +237,20 @@ BM.wStart=()=>{const sel=S.p.sel||[];if(!sel.length)return;let b=S.p.bid?B(S.p.b
  sel.forEach(id=>{byId("CollectionWaste","CollectionWasteID",id).BatchID_FK=b.BatchID;});
  b.QuantityProcessed=sum(db.CollectionWaste.filter(l=>l.BatchID_FK===b.BatchID),l=>l.AcceptedQuantity);save();toast(b.BatchID);go("workerBatches",{});};
 VIEWS.workerFinish=p=>{const b=B(p.bid),sel=p.sel||{};
- return fshell(WTB,"workerBatches",`<div class="ftitle">${back("workerBatches")}<h2>${b.BatchID} · ${t("wWhatMade")}</h2></div><p class="fsub">${n0(b.QuantityProcessed)} ${t("wInBatch")}</p>
+ return fshell(wtb(),"workerBatches",`<div class="ftitle">${back("workerBatches")}<h2>${b.BatchID} · ${t("wWhatMade")}</h2></div><p class="fsub">${n0(b.QuantityProcessed)} ${t("wInBatch")}</p>
  <div class="pics">${PRODUCTS.map(x=>`<button class="pic-t ${x.n in sel?"on":""}" onclick="BM.wProd('${x.n}')"><span class="pic">${x.ic}</span>${esc(x.n)}</button>`).join("")}</div>
  ${Object.keys(sel).map((n,i)=>`<div class="fc" style="margin-top:12px"><b>${esc(n)}</b> · ${t("wMadeKg")}${qty("pk"+i,sel[n])}</div>`).join("")}
  <button class="fbtn sticky" ${Object.keys(sel).length?"":"disabled"} onclick="BM.wFinish()">${ic("circle-check",22)} ${t("wSaveFinish")}</button>`);};
 function keepKg(){const sel=S.p.sel||{};Object.keys(sel).forEach((n,i)=>{const e=document.getElementById("pk"+i);if(e)sel[n]=e.value===""?null:Number(e.value);});}
 BM.wProd=n=>{keepKg();keepY(()=>{const s=S.p.sel=S.p.sel||{};n in s?delete s[n]:s[n]=null;});};
 BM.wFinish=()=>{keepKg();const sel=S.p.sel||{},b=B(S.p.bid);if(Object.values(sel).some(v=>!(v>0))){toast(t("wMadeKg"));return;}
+ const outKg=Object.values(sel).reduce((a,v)=>a+v,0);if(outKg>b.QuantityProcessed){toast(t("wTooMuch")+" "+n0(b.QuantityProcessed)+" "+t("kg"));return;}
  Object.entries(sel).forEach(([n,kg])=>db.RecycledProduct.push({ProductID:nextId("RecycledProduct","ProductID","P",3),BatchID_FK:b.BatchID,ProductType:n,QuantityProduced:kg,ProductionDate:today(),ProductStatus:"In Storage"}));
  b.EndDate=today();b.ProcessingStatus="Completed";save();toast(b.BatchID+" ✓");go("workerBatches",{});};
-VIEWS.workerProblem=p=>fshell(WTB,"workerBatches",`<div class="ftitle">${back("workerBatches")}<h2>${p.bid} · ${t("wProblem")}</h2></div>
+VIEWS.workerProblem=p=>fshell(wtb(),"workerBatches",`<div class="ftitle">${back("workerBatches")}<h2>${p.bid} · ${t("wProblem")}</h2></div>
  <div class="picks">${["p1","p2","p3","p4"].map(k=>`<button class="${p.r===k?"on":""}" onclick="BM.go('workerProblem',{bid:'${p.bid}',r:'${k}'})"><span class="rb"></span>${t(k)}</button>`).join("")}</div>
  <button class="fbtn" style="background:var(--r)" ${p.r?"":"disabled"} onclick="BM.wIssue('${p.bid}','${p.r||""}')">${t("dSave")}</button>`);
+BM.wResume=bid=>{const b=B(bid);b.ProcessingStatus="In Progress";save();toast(t("dSaved"));go("workerBatches",{});};
 BM.wIssue=(bid,r)=>{const b=B(bid);b.ProcessingIssue=I18N.en[r];b.ProcessingStatus="Issue";save();toast(t("dSaved"));go("workerBatches",{});};
 
 /* ================================================================ MANAGER */
