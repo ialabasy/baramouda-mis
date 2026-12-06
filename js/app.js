@@ -118,28 +118,19 @@ const RTXT={manager:["roleManager","roleManagerD"],vendor:["roleVendor","roleVen
 function accounts(r){if(r==="vendor")return db.Vendor.map(v=>[v.VendorID,v.VendorName+" — "+v.Location]);
  const roles={driver:["Collection Employee / Driver"],worker:["Receiving Employee","Processing Employee"],manager:["Operations Manager","Collection Coordinator"]}[r];
  return db.Employee.filter(e=>roles.includes(e.Role)).map(e=>[e.EmployeeID,e.EmployeeName+" — "+e.Role]);}
-VIEWS.signin=p=>{const r=p.role||"manager";const k=kpis();
+VIEWS.signin=p=>{const r=p.role||"manager";
  return `<div class="signin">
- <section class="si-brand">
-  <div class="logo">${mark("lg")}<span><b>Baramouda</b><small>Waste-to-Value Operations</small></span></div>
-  <svg class="rings" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="1">${[20,40,60,80,98].map(r=>`<circle cx="100" cy="100" r="${r}"/>`).join("")}</svg>
-  <h1>${t("siHead")}</h1><p>${t("siText")}</p>
-  <ul class="si-points">${[["truck","siP1","siP1d"],["factory","siP2","siP2d"],["chart-column","siP3","siP3d"]].map(([i,a,b])=>`<li><span class="ib">${ic(i,18)}</span><span><b>${t(a)}</b><span>${t(b)}</span></span></li>`).join("")}</ul>
-  <div class="si-stats"><div><b>${(k.collected/1000).toFixed(0)} t</b><span>${t("siStat1")}</span></div><div><b>${pct(k.yield)}</b><span>${t("siStat2")}</span></div><div><b>${k.vendors}</b><span>${t("siStat3")}</span></div></div>
- </section>
  <section class="si-form">
   <div class="si-top"><button class="btn sec sm" onclick="BM.lang()">${ic("languages",15)} ${S.lang==="en"?"العربية":"English"}</button></div>
   <div class="si-card">
    <img class="logo-img" src="${LOGO_FULL}" alt="Baramouda – For Sustainable Solutions" onerror="this.style.display='none'">
-   <h2>${t("signIn")}</h2><p class="lead">${t("signLead")}</p>
+   <h2>${t("signIn")}</h2>
    <div class="lbl">${t("workspace")}</div>
    <div class="ws">${ROLES.map(([id,i])=>`<button class="${r===id?"on":""}" onclick="BM.go('signin',{role:'${id}'})"><span class="ib">${ic(i,19)}</span><span><b>${t(RTXT[id][0])}</b><span>${t(RTXT[id][1])}</span></span></button>`).join("")}</div>
    <label class="lbl" for="acc">${t("account")}</label>
    <select class="in" id="acc"><option value="">${t("chooseAcc")}</option>${accounts(r).map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join("")}</select>
    <button class="btn" onclick="BM.login('${r}')">${t("cont")} ${ic("arrow-right",17).replace('class="i"','class="i flip"')}</button>
-   <div class="si-note">${ic("circle-alert",15)} ${t("demoNote")}</div>
   </div>
-  <div class="si-foot">${NOTE}</div>
  </section></div>`;};
 BM.login=r=>{const v=document.getElementById("acc").value;if(!v){toast(t("chooseAcc"));return;}S.role=r;S.uid=v;go(r+"Home",{});};
 
