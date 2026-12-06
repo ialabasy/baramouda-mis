@@ -348,3 +348,38 @@ html[dir=rtl] .nav.on{box-shadow:inset -3px 0 0 var(--brand)}
 .si-card h2,.si-card .lead{text-align:center}
 .si-brand>.logo{display:none}
 .si-card{margin:24px auto auto}
+
+/* ---------- field apps on laptop / desktop ---------- */
+@media (min-width:900px){
+  .fapp{background:var(--bg)}
+  .fcol{max-width:none;box-shadow:none;background:var(--bg)}
+  .fhead{padding:0;position:sticky;top:0}
+  .fhead>.row,.fhead>.fhello{max-width:1180px;margin-inline:auto;padding-inline:32px}
+  .fhead>.row{height:60px}
+  .fhead .logo b{font-size:17px}
+  .fhello{margin:0;padding-block:18px 22px!important;border-top:1px solid rgba(255,255,255,.08)}
+  .fhello b{font-size:22px}
+  .tabbar{position:sticky;top:60px;left:auto;transform:none;width:100%;order:0;display:flex;justify-content:center;gap:4px;padding:8px 32px;border-top:0;border-bottom:1px solid var(--line);z-index:9}
+  .fcol{display:flex;flex-direction:column}
+  .fhead{order:-2}.tabbar{order:-1}
+  .tabbar button{flex-direction:row;gap:8px;font-size:14px;padding:9px 16px;max-width:none}
+  .tabbar button .i{width:18px;height:18px}
+  .fbody{width:100%;max-width:1180px;margin:0 auto;padding:28px 32px 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-content:start}
+  .fbody>*{grid-column:1/-1}
+  .fbody>.fc,.fbody>.act{grid-column:auto}
+  .fbody>.act{min-height:108px}
+  .stats3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .stats3 div{padding:18px;text-align:start}
+  .stats3 b{font-size:28px}
+  .ftitle h2{font-size:26px}
+  .pics{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .pic-t{min-height:138px}
+  .sticky{position:sticky;bottom:20px;max-width:420px;justify-self:end;width:100%}
+  .fbody>.fbtn:not(.sticky){max-width:420px}
+  .f2{max-width:none}
+  .done{grid-column:1/-1;max-width:520px;margin:0 auto}
+  .fbody>.done~.fbtn{justify-self:center;width:420px}
+  .picks{max-width:560px}
+  .qty{max-width:420px}
+}
+@media (min-width:1300px){.fbody{grid-template-columns:repeat(3,minmax(0,1fr))}.fbody>.act{grid-column:span 1}}
