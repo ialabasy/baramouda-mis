@@ -94,14 +94,13 @@ const KPIDEF=[["rejection","Intake rejection rate",k=>pct(k.rejection),TG.reject
  ["completion","Collection completion rate",k=>pct(k.completion),TG.completion,k=>k.completion>=TARGET.completion,["Add a driver for the busiest region","Confirm pickups with vendors one day before","Follow up on requests waiting for approval"]],
  ["avgDays","Avg. processing time",k=>k.avgDays==null?"–":k.avgDays.toFixed(1)+" days",TG.avgDays,k=>k.avgDays<=TARGET.avgDays,["Turn and check piles every 3 days","Fix batch issues within 48 hours","Plan batch sizes to fit plant capacity"]],
  ["yield","Recycling yield",k=>pct(k.yield),TG.yield,k=>k.yield>=TARGET.yield,["Check moisture and mix ratio at batch start","Review batches with the lowest yield","Train processing staff on the recipe"]]];
-function perfCard(k){const A=acts();const emp=id=>E(id).EmployeeName||id;
- return `<div class="card c12"><div class="card-h"><h3>Performance review &amp; corrective actions</h3><span class="sp"></span><button class="btn sec sm" onclick="BM.editTargets()">${ic("trending-up",14)} Edit KPI targets</button></div>
- <div class="tscroll"><table class="t"><thead><tr><th>KPI</th><th>Actual</th><th>Target</th><th>Status / action</th></tr></thead><tbody>
- ${KPIDEF.map(([id,n,val,tg,ok])=>{const good=ok(k),open=A.filter(a=>a.kpi===id&&a.status==="Open").length;return `<tr><td><b>${n}</b></td><td>${val(k)}</td><td>${tg()}</td><td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">${st(good?"Completed":"Issue").replace(good?"Completed":"Issue",good?"On target":"Off target")}${good?"":`<button class="btn sm" onclick="BM.assign('${id}')">${ic("flag",14)} Assign action</button>`}${open?`<span class="mut" style="font-size:12.5px">${open} open</span>`:""}</div></td></tr>`;}).join("")}
- </tbody></table></div>
- ${A.length?`<div class="sec-t" style="padding:14px 18px 0">ASSIGNED ACTIONS</div><div class="tscroll"><table class="t"><thead><tr><th>KPI</th><th>Problem</th><th>Corrective action</th><th>Assigned to</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>
- ${A.slice().reverse().map(a=>`<tr><td>${esc((KPIDEF.find(x=>x[0]===a.kpi)||[])[1]||a.kpi)}</td><td>${esc(a.problem)}</td><td>${esc(a.action)}</td><td>${esc(emp(a.emp))}</td><td>${fmtD(a.due)}</td><td>${st(a.status==="Open"?"In Progress":"Completed").replace(/In [Pp]rogress|Completed/,a.status)}</td>
-  <td style="text-align:end">${a.status==="Open"?`<button class="btn sec sm" onclick="BM.actDone('${a.id}')">${ic("check",14)} Mark done</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mut" style="padding:4px 18px 16px;margin:0;font-size:13px">No corrective actions yet. When a KPI is off target, identify the problem and assign an action to a team member.</p>`}</div>`;}
+function perfCard(k){const A=acts();const emp=id=>E(id).EmployeeName||id;const offK=KPIDEF.filter(d=>!d[4](k));
+ return `<div class="card c8"><div class="card-h"><h3>Corrective actions</h3><span class="sp"></span><span class="mut" style="font-size:12px">${A.filter(a=>a.status==="Open").length} open</span></div>
+ ${offK.map(([id,n,val,tg])=>`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 18px;border-bottom:1px solid var(--line)">${st("Issue").replace("Issue","Off target")}<span style="flex:1;min-width:220px"><b>${n}</b> <span class="mut">is ${val(k)} · target ${tg()}</span></span><button class="btn sm" onclick="BM.assign('${id}')">${ic("flag",14)} Assign action</button></div>`).join("")}
+ ${A.length?`<div class="tscroll"><table class="t"><thead><tr><th>Corrective action</th><th>KPI</th><th>Assigned to</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>
+ ${A.slice().reverse().map(a=>`<tr><td>${esc(a.action)}</td><td>${esc((KPIDEF.find(x=>x[0]===a.kpi)||[])[1]||a.kpi)}</td><td>${esc(emp(a.emp))}</td><td>${fmtD(a.due)}</td><td>${st(a.status==="Open"?"In Progress":"Completed").replace(/In [Pp]rogress|Completed/,a.status)}</td>
+  <td style="text-align:end">${a.status==="Open"?`<button class="btn sec sm" onclick="BM.actDone('${a.id}')">${ic("check",14)} Done</button>`:""}</td></tr>`).join("")}</tbody></table></div>`
+ :`<p class="mut" style="padding:14px 18px;margin:0;font-size:13px">${offK.length?"No actions assigned yet. Assign one to the KPI above.":"All KPIs are on target. No action needed."}</p>`}</div>`;}
 BM.assign=id=>{const d=KPIDEF.find(x=>x[0]===id),k=kpis();const staff=db.Employee.filter(e=>e.Role!=="Operations Manager");
  const m=modal(`<h3>Assign corrective action</h3><p class="mut" style="margin:0 0 12px">${d[1]} is ${d[2](k)} (target ${d[3]()}).</p>
  <label class="lbl">Performance problem</label><input class="in" id="ca_p" value="${d[1]} is ${d[2](k)} against a target of ${d[3]()}" style="width:100%;margin-bottom:10px">
@@ -331,40 +330,39 @@ function monthChart(){const ms=[...new Set(db.Collection.map(c=>c.RequestDate.sl
  let g="";for(let i=0;i<=4;i++){const v=mx*i/4;g+=`<line x1="${pl}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="#EDF1EE"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#67756E">${v/1000}t</text>`;}
  d.forEach((x,i)=>{const cx=pl+cw*i+cw/2;g+=`<rect x="${cx-bw-2}" y="${y(x[1])}" width="${bw}" height="${H-pb-y(x[1])}" rx="4" fill="#2A532B"/><rect x="${cx+2}" y="${y(x[2])}" width="${bw}" height="${H-pb-y(x[2])}" rx="4" fill="#22B24C"/><text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="#67756E">${mn[+x[0].slice(5)-1]} ${x[0].slice(2,4)}</text>`;});
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Waste collected and accepted per month">${g}</svg>`;}
-MV.dash=()=>{const k=kpis(),ex=exceptions();const me=E(S.uid);const hr=new Date().getHours();
- const cat=group(db.CollectionWaste,l=>WT(l.WasteTypeID_FK).Category,l=>l.AcceptedQuantity).sort((a,b)=>b[1]-a[1]);
+MV.dash=()=>{const k=kpis();const me=E(S.uid);const hr=new Date().getHours();
  const prod=group(db.RecycledProduct,p=>p.ProductType,p=>p.QuantityProduced).sort((a,b)=>b[1]-a[1]);
- const ven=group(db.CollectionWaste,l=>V(C(l.CollectionID_FK).VendorID_FK).VendorName,l=>l.AcceptedQuantity).sort((a,b)=>b[1]-a[1]).slice(0,6);
  const issues=db.ProcessingBatch.filter(b=>b.ProcessingStatus==="Issue").length;
- const off=[["Intake rejection",k.rejection>TARGET.rejection],["Collection completion",k.completion<TARGET.completion],["Processing time",k.avgDays>TARGET.avgDays],["Recycling yield",k.yield<TARGET.yield]].filter(x=>x[1]).map(x=>x[0]);
- return `<div class="ph"><div><h2>Good ${hr<12?"morning":hr<17?"afternoon":"evening"}, ${esc(me.EmployeeName.split(" ")[0])}</h2><p>All collection points · Jul – Dec 2026 · KPIs compared with management targets</p></div><span class="sp"></span>
-  <button class="btn sec no-print" onclick="window.print()">${ic("printer",16)} Print</button><button class="btn no-print" onclick="BM.go('managerHome',{tab:'reports'})">${ic("file-text",16)} Reports</button></div>
+ const openActs=acts().filter(a=>a.status==="Open").length;
+ const okR=k.rejection<=TARGET.rejection,okC=k.completion>=TARGET.completion,okD=k.avgDays<=TARGET.avgDays,okY=k.yield>=TARGET.yield;
+ const off=[!okR,!okC,!okD,!okY].filter(Boolean).length;
+ const att=[
+  k.open?["requests","inbox","b",`${k.open} request${k.open===1?"":"s"} to approve`,"Schedule a pickup or reject"]:null,
+  k.pendingIntake?["processing","scale","a",`${k.pendingIntake} load${k.pendingIntake===1?"":"s"} arriving at the plant`,"Waiting for weighing &amp; inspection"]:null,
+  issues?["processing","triangle-alert","r",`${issues} batch${issues===1?"":"es"} with a problem`,"Waiting to be fixed"]:null,
+  off?["dash","trending-down","r",`${off} KPI${off===1?"":"s"} off target`,openActs?`${openActs} corrective action${openActs===1?"":"s"} open`:"Assign a corrective action below"]:null
+ ].filter(Boolean);
+ return `<div class="ph"><div><h2>Good ${hr<12?"morning":hr<17?"afternoon":"evening"}, ${esc(me.EmployeeName.split(" ")[0])}</h2><p>KPIs against management targets · Jul – Dec 2026</p></div><span class="sp"></span>
+  <button class="btn sec no-print" onclick="BM.editTargets()">${ic("trending-up",16)} Edit KPI targets</button><button class="btn no-print" onclick="BM.go('managerHome',{tab:'reports'})">${ic("file-text",16)} Reports</button></div>
  <div class="kgrid">
-  ${kTile("weight","Waste collected",n0(k.collected),"kg",false,null,null,`${n0(k.accepted)} kg accepted`).replace(/<div class="foot"><span>([^<]*)<\/span><\/div>/,'<div class="foot"><span>$1</span></div>')}
-  ${kTile("circle-x","Intake rejection",pct(k.rejection),"",true,k.rejection<=TARGET.rejection,k.rejection/0.1,"Target "+TG.rejection())}
-  ${kTile("clock","Avg. processing time",k.avgDays==null?"–":k.avgDays.toFixed(1),"days",true,k.avgDays<=TARGET.avgDays,k.avgDays/30,"Target "+TG.avgDays())}
-  ${kTile("recycle","Recycling yield",pct(k.yield),"",true,k.yield>=TARGET.yield,k.yield,"Target "+TG.yield())}
+  ${kTile("circle-x","Intake rejection",pct(k.rejection),"",true,okR,k.rejection/0.1,"Target "+TG.rejection())}
+  ${kTile("truck","Collection completion",pct(k.completion),"",true,okC,k.completion,"Target "+TG.completion())}
+  ${kTile("clock","Avg. processing time",k.avgDays==null?"–":k.avgDays.toFixed(1),"days",true,okD,k.avgDays/30,"Target "+TG.avgDays())}
+  ${kTile("recycle","Recycling yield",pct(k.yield),"",true,okY,k.yield,"Target "+TG.yield())}
  </div>
  <div class="k2">
-  <div class="mini"><span class="ib">${ic("truck",18)}</span><span><b>${pct(k.completion)}</b><span>Collection completion · target ${tP(TARGET.completion)}</span></span></div>
+  <div class="mini"><span class="ib">${ic("weight",18)}</span><span><b>${n0(k.collected)} kg</b><span>Waste collected</span></span></div>
+  <div class="mini"><span class="ib">${ic("check",18)}</span><span><b>${n0(k.accepted)} kg</b><span>Accepted at the plant</span></span></div>
   <div class="mini"><span class="ib">${ic("package",18)}</span><span><b>${n0(k.produced)} kg</b><span>Product produced</span></span></div>
-  <div class="mini"><span class="ib">${ic("inbox",18)}</span><span><b>${k.open} / ${k.scheduled}</b><span>Requests awaiting / scheduled</span></span></div>
-  <div class="mini"><span class="ib">${ic("boxes",18)}</span><span><b>${k.batchesOpen}</b><span>Batches open</span></span></div>
+  <div class="mini"><span class="ib">${ic("boxes",18)}</span><span><b>${k.batchesOpen}</b><span>Batches running</span></span></div>
  </div>
  <div class="cards">
   <div class="card c8"><div class="card-h"><h3>Waste collected vs accepted</h3><span class="sp"></span><span class="legend"><span><i style="background:#2A532B"></i>Collected</span><span><i style="background:#22B24C"></i>Accepted</span></span></div><div class="card-b chart">${monthChart()}</div></div>
   <div class="card c4"><div class="card-h"><h3>Needs attention</h3></div><div class="card-b att">
-   <a href="#" onclick="BM.go('managerHome',{tab:'requests'});return false"><span class="ib b">${ic("inbox",18)}</span><span><b>${k.open} request${k.open===1?"":"s"} to approve</b><span>Assign a driver or reject</span></span><span class="go">${ic("chevron-right",18)}</span></a>
-   <a href="#" onclick="BM.go('managerHome',{tab:'processing'});return false"><span class="ib a">${ic("scale",18)}</span><span><b>${k.pendingIntake} line${k.pendingIntake===1?"":"s"} arriving at the plant</b><span>On the way · arrival, weighing &amp; inspection</span></span><span class="go">${ic("chevron-right",18)}</span></a>
-   <a href="#" onclick="BM.go('managerHome',{tab:'processing'});return false"><span class="ib r">${ic("triangle-alert",18)}</span><span><b>${issues} batch${issues===1?"":"es"} with an issue</b><span>Corrective action needed</span></span><span class="go">${ic("chevron-right",18)}</span></a>
-   <a href="#" onclick="BM.go('managerHome',{tab:'reports',rep:'exceptions'});return false"><span class="ib ${off.length?"r":"g"}">${ic(off.length?"trending-down":"trending-up",18)}</span><span><b>${off.length?off.length+" KPI off target":"All KPIs on target"}</b><span>${off.length?esc(off.join(", ")):"Keep monitoring weekly"}</span></span><span class="go">${ic("chevron-right",18)}</span></a>
+   ${att.length?att.map(([tab,i,c,t,d])=>`<a href="#" onclick="BM.go('managerHome',{tab:'${tab}'});return false"><span class="ib ${c}">${ic(i,18)}</span><span><b>${t}</b><span>${d}</span></span><span class="go">${ic("chevron-right",18)}</span></a>`).join(""):`<div class="empty" style="border:0">${ic("badge-check",28)}<div><b>All clear.</b> Nothing needs your action.</div></div>`}
   </div></div>
-  <div class="card c4"><div class="card-h"><h3>Accepted waste by category</h3><span class="sp"></span><span class="mut" style="font-size:12px">kg</span></div><div class="card-b">${hbars(cat)}</div></div>
-  <div class="card c4"><div class="card-h"><h3>Output by product</h3><span class="sp"></span><span class="mut" style="font-size:12px">kg</span></div><div class="card-b">${hbars(prod,"a")}</div></div>
-  <div class="card c4"><div class="card-h"><h3>Top vendors</h3><span class="sp"></span><span class="mut" style="font-size:12px">accepted kg</span></div><div class="card-b">${hbars(ven)}</div></div>
   ${perfCard(k)}
-  <div class="card c12"><div class="card-h"><h3>Recent exceptions</h3>${st("Issue").replace("Issue",ex.length+" open")}<span class="sp"></span><button class="btn sec sm" onclick="BM.go('managerHome',{tab:'reports',rep:'exceptions'})">View all</button></div>
-   ${tbl(["Type","Record","Source","Date","kg","Reason"],ex.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,6).map(x=>[x.type,{id:x.id},x.src,fmtD(x.date),x.kg==null?"":n0(x.kg),x.reason]),{num:[4]})}</div>
+  <div class="card c4"><div class="card-h"><h3>Output by product</h3><span class="sp"></span><span class="mut" style="font-size:12px">kg</span></div><div class="card-b">${hbars(prod,"a")}</div></div>
  </div>`;};
 
 /* generic table */

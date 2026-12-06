@@ -408,3 +408,4 @@ html[dir=rtl] .nav.on{box-shadow:inset -3px 0 0 var(--brand)}
 .signin .si-form{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg)}
 .signin .si-card{width:100%;max-width:560px}
 .si-card h2{text-align:center;margin-bottom:22px}
+@media (max-width:600px){.k .foot{flex-wrap:wrap;gap:6px}.mini b{font-size:17px;white-space:nowrap}.mini{padding:14px}}
