@@ -55,7 +55,11 @@ function kpis(){
   batchesOpen:db.ProcessingBatch.filter(b=>b.ProcessingStatus!=="Completed").length,pendingIntake:pendingIntake().length,
   vendors:db.Vendor.length};
 }
-const TARGET={rejection:.05,completion:.85,avgDays:15,yield:.45};
+const TARGET_DEFAULT={rejection:.05,completion:.85,avgDays:15,yield:.45};
+const TKEY="bmis_targets_v1";
+let TARGET=(()=>{try{return Object.assign({},TARGET_DEFAULT,JSON.parse(localStorage.getItem(TKEY))||{});}catch(e){return Object.assign({},TARGET_DEFAULT);}})();
+const tP=v=>Math.round(v*1000)/10+"%";
+const TG={rejection:()=>"≤ "+tP(TARGET.rejection),completion:()=>"≥ "+tP(TARGET.completion),avgDays:()=>"≤ "+TARGET.avgDays+" days",yield:()=>"≥ "+tP(TARGET.yield)};
 function exceptions(){const x=[];
  db.Collection.filter(c=>/^Rejected/.test(c.CollectionStatus)).forEach(c=>x.push({type:"Collection rejected",id:c.CollectionID,src:V(c.VendorID_FK).VendorName,date:c.RequestDate,kg:null,status:c.CollectionStatus,reason:c.RejectionReason}));
  db.CollectionWaste.filter(l=>l.ActualQuantity!=null&&l.AcceptedQuantity!=null&&l.AcceptedQuantity<l.ActualQuantity).forEach(l=>{const c=C(l.CollectionID_FK);x.push({type:"Intake shortfall",id:l.CollectionWasteID,src:V(c.VendorID_FK).VendorName+" – "+WT(l.WasteTypeID_FK).WasteTypeName,date:c.CollectionDate,kg:l.ActualQuantity-l.AcceptedQuantity,status:l.IntakeStatus,reason:`Accepted ${l.AcceptedQuantity} of ${l.ActualQuantity} kg`});});
@@ -81,26 +85,26 @@ function render(){
 BM.lang=()=>{S.lang=S.lang==="en"?"ar":"en";saveS();render();};
 BM.logout=()=>{S.role=null;S.uid=null;S.p={};go("signin",{});};
 BM.reset=()=>{const m=modal(`<h3>Reset demo data?</h3><p class="mut" style="margin:0">All changes made in this browser will be replaced by the original sample data (same as the MS Access database).</p><div class="mact"><button class="btn sec" data-x>Cancel</button><button class="btn" data-ok>Reset data</button></div>`);
- m.querySelector("[data-ok]").onclick=()=>{db=clone(window.SEED);save();saveActs([]);m.remove();toast("Demo data reset");render();};};
+ m.querySelector("[data-ok]").onclick=()=>{db=clone(window.SEED);save();saveActs([]);TARGET=Object.assign({},TARGET_DEFAULT);try{localStorage.removeItem(TKEY);}catch(e){}m.remove();toast("Demo data reset");render();};};
 /* Performance review & corrective actions (system feature, kept outside the ERD/Access tables) */
 const AKEY="bmis_actions_v1";
 function acts(){try{return JSON.parse(localStorage.getItem(AKEY))||[];}catch(e){return [];}}
 function saveActs(a){try{localStorage.setItem(AKEY,JSON.stringify(a));}catch(e){}}
-const KPIDEF=[["rejection","Intake rejection rate",k=>pct(k.rejection),"≤ 5%",k=>k.rejection<=TARGET.rejection,["Remind vendors of sorting rules before pickup","Driver checks waste on site before loading","Review vendors with the most rejected kg"]],
- ["completion","Collection completion rate",k=>pct(k.completion),"≥ 85%",k=>k.completion>=TARGET.completion,["Add a driver for the busiest region","Confirm pickups with vendors one day before","Follow up on requests waiting for approval"]],
- ["avgDays","Avg. processing time",k=>k.avgDays==null?"–":k.avgDays.toFixed(1)+" days","≤ 15 days",k=>k.avgDays<=TARGET.avgDays,["Turn and check piles every 3 days","Fix batch issues within 48 hours","Plan batch sizes to fit plant capacity"]],
- ["yield","Recycling yield",k=>pct(k.yield),"≥ 45%",k=>k.yield>=TARGET.yield,["Check moisture and mix ratio at batch start","Review batches with the lowest yield","Train processing staff on the recipe"]]];
+const KPIDEF=[["rejection","Intake rejection rate",k=>pct(k.rejection),TG.rejection,k=>k.rejection<=TARGET.rejection,["Remind vendors of sorting rules before pickup","Driver checks waste on site before loading","Review vendors with the most rejected kg"]],
+ ["completion","Collection completion rate",k=>pct(k.completion),TG.completion,k=>k.completion>=TARGET.completion,["Add a driver for the busiest region","Confirm pickups with vendors one day before","Follow up on requests waiting for approval"]],
+ ["avgDays","Avg. processing time",k=>k.avgDays==null?"–":k.avgDays.toFixed(1)+" days",TG.avgDays,k=>k.avgDays<=TARGET.avgDays,["Turn and check piles every 3 days","Fix batch issues within 48 hours","Plan batch sizes to fit plant capacity"]],
+ ["yield","Recycling yield",k=>pct(k.yield),TG.yield,k=>k.yield>=TARGET.yield,["Check moisture and mix ratio at batch start","Review batches with the lowest yield","Train processing staff on the recipe"]]];
 function perfCard(k){const A=acts();const emp=id=>E(id).EmployeeName||id;
- return `<div class="card c12"><div class="card-h"><h3>Performance review &amp; corrective actions</h3><span class="sp"></span><span class="mut" style="font-size:12px">KPIs vs management targets</span></div>
+ return `<div class="card c12"><div class="card-h"><h3>Performance review &amp; corrective actions</h3><span class="sp"></span><button class="btn sec sm" onclick="BM.editTargets()">${ic("trending-up",14)} Edit KPI targets</button></div>
  <div class="tscroll"><table class="t"><thead><tr><th>KPI</th><th>Actual</th><th>Target</th><th>Status / action</th></tr></thead><tbody>
- ${KPIDEF.map(([id,n,val,tg,ok])=>{const good=ok(k),open=A.filter(a=>a.kpi===id&&a.status==="Open").length;return `<tr><td><b>${n}</b></td><td>${val(k)}</td><td>${tg}</td><td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">${st(good?"Completed":"Issue").replace(good?"Completed":"Issue",good?"On target":"Off target")}${good?"":`<button class="btn sm" onclick="BM.assign('${id}')">${ic("flag",14)} Assign action</button>`}${open?`<span class="mut" style="font-size:12.5px">${open} open</span>`:""}</div></td></tr>`;}).join("")}
+ ${KPIDEF.map(([id,n,val,tg,ok])=>{const good=ok(k),open=A.filter(a=>a.kpi===id&&a.status==="Open").length;return `<tr><td><b>${n}</b></td><td>${val(k)}</td><td>${tg()}</td><td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">${st(good?"Completed":"Issue").replace(good?"Completed":"Issue",good?"On target":"Off target")}${good?"":`<button class="btn sm" onclick="BM.assign('${id}')">${ic("flag",14)} Assign action</button>`}${open?`<span class="mut" style="font-size:12.5px">${open} open</span>`:""}</div></td></tr>`;}).join("")}
  </tbody></table></div>
  ${A.length?`<div class="sec-t" style="padding:14px 18px 0">ASSIGNED ACTIONS</div><div class="tscroll"><table class="t"><thead><tr><th>KPI</th><th>Problem</th><th>Corrective action</th><th>Assigned to</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>
  ${A.slice().reverse().map(a=>`<tr><td>${esc((KPIDEF.find(x=>x[0]===a.kpi)||[])[1]||a.kpi)}</td><td>${esc(a.problem)}</td><td>${esc(a.action)}</td><td>${esc(emp(a.emp))}</td><td>${fmtD(a.due)}</td><td>${st(a.status==="Open"?"In Progress":"Completed").replace(/In [Pp]rogress|Completed/,a.status)}</td>
   <td style="text-align:end">${a.status==="Open"?`<button class="btn sec sm" onclick="BM.actDone('${a.id}')">${ic("check",14)} Mark done</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mut" style="padding:4px 18px 16px;margin:0;font-size:13px">No corrective actions yet. When a KPI is off target, identify the problem and assign an action to a team member.</p>`}</div>`;}
 BM.assign=id=>{const d=KPIDEF.find(x=>x[0]===id),k=kpis();const staff=db.Employee.filter(e=>e.Role!=="Operations Manager");
- const m=modal(`<h3>Assign corrective action</h3><p class="mut" style="margin:0 0 12px">${d[1]} is ${d[2](k)} (target ${d[3]}).</p>
- <label class="lbl">Performance problem</label><input class="in" id="ca_p" value="${d[1]} is ${d[2](k)} against a target of ${d[3]}" style="width:100%;margin-bottom:10px">
+ const m=modal(`<h3>Assign corrective action</h3><p class="mut" style="margin:0 0 12px">${d[1]} is ${d[2](k)} (target ${d[3]()}).</p>
+ <label class="lbl">Performance problem</label><input class="in" id="ca_p" value="${d[1]} is ${d[2](k)} against a target of ${d[3]()}" style="width:100%;margin-bottom:10px">
  <label class="lbl">Corrective action</label><select class="in" id="ca_s" style="width:100%;margin-bottom:6px" onchange="document.getElementById('ca_a').value=this.value"><option value="">Choose a suggested action…</option>${d[5].map(x=>`<option>${esc(x)}</option>`).join("")}</select>
  <textarea class="in" id="ca_a" rows="2" placeholder="Or write the action" style="width:100%;margin-bottom:10px;height:auto;padding:8px 10px"></textarea>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="lbl">Assign to</label><select class="in" id="ca_e" style="width:100%">${staff.map(e=>`<option value="${e.EmployeeID}">${esc(e.EmployeeName)} · ${esc(e.Role)}</option>`).join("")}</select></div>
@@ -109,6 +113,16 @@ BM.assign=id=>{const d=KPIDEF.find(x=>x[0]===id),k=kpis();const staff=db.Employe
  m.querySelector("[data-ok]").onclick=()=>{const g=i=>m.querySelector("#"+i).value.trim();if(!g("ca_a")){toast("Write or choose a corrective action");return;}
   const A=acts();A.push({id:"A"+String(A.length+1).padStart(3,"0"),kpi:id,problem:g("ca_p"),action:g("ca_a"),emp:g("ca_e"),due:g("ca_d"),assigned:today(),status:"Open"});saveActs(A);m.remove();toast("Corrective action assigned to "+E(g("ca_e")).EmployeeName);render();};};
 BM.actDone=id=>{const A=acts();const a=A.find(x=>x.id===id);if(a){a.status="Done";a.done=today();saveActs(A);}toast("Action marked done");render();};
+BM.editTargets=()=>{const f=(id,l,v,u,step)=>`<div><label class="lbl" for="${id}">${l}</label><div style="display:flex;align-items:center;gap:8px"><input class="in" type="number" id="${id}" value="${v}" step="${step}" min="0" style="width:100%"><span class="mut">${u}</span></div></div>`;
+ const m=modal(`<h3>KPI targets</h3><p class="mut" style="margin:0 0 14px">Set the management targets the dashboard and reports compare against.</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+ ${f("t_rej","Max intake rejection",Math.round(TARGET.rejection*1000)/10,"%",0.5)}${f("t_com","Min collection completion",Math.round(TARGET.completion*1000)/10,"%",1)}
+ ${f("t_day","Max processing time",TARGET.avgDays,"days",1)}${f("t_yld","Min recycling yield",Math.round(TARGET.yield*1000)/10,"%",1)}</div>
+ <div class="mact"><button class="btn sec" data-reset>Restore defaults</button><span style="flex:1"></span><button class="btn sec" data-x>Cancel</button><button class="btn" data-ok>Save targets</button></div>`);
+ m.querySelector("[data-reset]").onclick=()=>{TARGET=Object.assign({},TARGET_DEFAULT);try{localStorage.removeItem(TKEY);}catch(e){}m.remove();toast("Targets restored");render();};
+ m.querySelector("[data-ok]").onclick=()=>{const g=id=>Number(m.querySelector("#"+id).value);const n={rejection:g("t_rej")/100,completion:g("t_com")/100,avgDays:g("t_day"),yield:g("t_yld")/100};
+  if(Object.values(n).some(v=>!(v>0))||n.rejection>=1||n.completion>1||n.yield>1){toast("Enter valid targets");return;}
+  TARGET=n;try{localStorage.setItem(TKEY,JSON.stringify(n));}catch(e){}m.remove();toast("KPI targets updated");render();};};
 function modal(html){const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal">${html}</div>`;document.body.appendChild(m);
  m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-x]"))m.remove();});return m;}
 
@@ -327,12 +341,12 @@ MV.dash=()=>{const k=kpis(),ex=exceptions();const me=E(S.uid);const hr=new Date(
   <button class="btn sec no-print" onclick="window.print()">${ic("printer",16)} Print</button><button class="btn no-print" onclick="BM.go('managerHome',{tab:'reports'})">${ic("file-text",16)} Reports</button></div>
  <div class="kgrid">
   ${kTile("weight","Waste collected",n0(k.collected),"kg",false,null,null,`${n0(k.accepted)} kg accepted`).replace(/<div class="foot"><span>([^<]*)<\/span><\/div>/,'<div class="foot"><span>$1</span></div>')}
-  ${kTile("circle-x","Intake rejection",pct(k.rejection),"",true,k.rejection<=TARGET.rejection,k.rejection/0.1,"Target ≤ 5%")}
-  ${kTile("clock","Avg. processing time",k.avgDays==null?"–":k.avgDays.toFixed(1),"days",true,k.avgDays<=TARGET.avgDays,k.avgDays/30,"Target ≤ 15 days")}
-  ${kTile("recycle","Recycling yield",pct(k.yield),"",true,k.yield>=TARGET.yield,k.yield,"Target ≥ 45%")}
+  ${kTile("circle-x","Intake rejection",pct(k.rejection),"",true,k.rejection<=TARGET.rejection,k.rejection/0.1,"Target "+TG.rejection())}
+  ${kTile("clock","Avg. processing time",k.avgDays==null?"–":k.avgDays.toFixed(1),"days",true,k.avgDays<=TARGET.avgDays,k.avgDays/30,"Target "+TG.avgDays())}
+  ${kTile("recycle","Recycling yield",pct(k.yield),"",true,k.yield>=TARGET.yield,k.yield,"Target "+TG.yield())}
  </div>
  <div class="k2">
-  <div class="mini"><span class="ib">${ic("truck",18)}</span><span><b>${pct(k.completion)}</b><span>Collection completion · target 85%</span></span></div>
+  <div class="mini"><span class="ib">${ic("truck",18)}</span><span><b>${pct(k.completion)}</b><span>Collection completion · target ${tP(TARGET.completion)}</span></span></div>
   <div class="mini"><span class="ib">${ic("package",18)}</span><span><b>${n0(k.produced)} kg</b><span>Product produced</span></span></div>
   <div class="mini"><span class="ib">${ic("inbox",18)}</span><span><b>${k.open} / ${k.scheduled}</b><span>Requests awaiting / scheduled</span></span></div>
   <div class="mini"><span class="ib">${ic("boxes",18)}</span><span><b>${k.batchesOpen}</b><span>Batches open</span></span></div>
