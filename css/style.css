@@ -350,7 +350,7 @@ html[dir=rtl] .nav.on{box-shadow:inset -3px 0 0 var(--brand)}
 .si-card{margin:24px auto auto}
 
 /* ---------- field apps on laptop / desktop ---------- */
-@media (min-width:900px){
+@media (min-width:640px){
   .fapp{background:var(--bg)}
   .fcol{max-width:none;box-shadow:none;background:var(--bg)}
   .fhead{padding:0;position:sticky;top:0}
