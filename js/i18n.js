@@ -1,0 +1,83 @@
+/* English / Arabic labels. Field screens (vendor, driver, worker) are fully bilingual. */
+window.I18N = {
+en: {
+  app:"Baramouda MIS", appSub:"Waste-to-value tracking",
+  heroTag:"FROM WASTE TO HARVEST", heroTitle:"Baramouda Waste Lifecycle System",
+  heroText:"One system that follows organic waste from the vendor's request to pickup, receiving, processing and the final Baramouda product, and turns it into KPIs for management.",
+  whoAreYou:"Who is using the system?",
+  roleManager:"Manager", roleManagerD:"Dashboard, KPIs, approve requests, reports",
+  roleVendor:"Vendor", roleVendorD:"Ask for a waste pickup and follow it",
+  roleDriver:"Collection employee", roleDriverD:"See my pickups and record the kg",
+  roleWorker:"Processing worker", roleWorkerD:"Check delivered waste, run batches",
+  pickVendor:"Choose your farm / company", pickDriver:"Choose your name", pickWorker:"Choose your name", pickManager:"Choose your name",
+  switchUser:"Switch user", back:"← Back", hello:"Hello",
+  flow1:"Vendor request", flow2:"Collection", flow3:"Receiving", flow4:"Processing", flow5:"Product", flow6:"KPIs",
+  resetDemo:"Reset demo data", resetQ:"Reset all data back to the original sample data?", resetDone:"Demo data reset",
+  // vendor
+  vReq:"Request a pickup", vReqD:"Tell us what waste you have", vMine:"My requests", vMineD:"See where your waste is",
+  vWhat:"What waste do you have?", vWhatD:"Tap one or more pictures", vSend:"Send request", vSelected:"selected",
+  vSent:"Request sent!", vSentD:"Your request number is", vSentD2:"Baramouda will call you to set the pickup day.",
+  vNone:"You have no requests yet.", stSent:"Sent", stSched:"Pickup booked", stCollected:"Collected", stDone:"Received",
+  stRejected:"Not accepted", kgReceived:"kg received", driverLbl:"Driver", dateLbl:"Date",
+  // driver
+  dToday:"My pickups", dTodayD:"Waste I need to collect", dHistory:"My finished pickups", dNone:"No pickups waiting. Good job!",
+  dCall:"Call", dPicked:"Picked up – enter kg", dCant:"Can't collect", dEnterKg:"How many kg did you load?",
+  dDeliver:"Delivered to the plant", dWhy:"Why can't you collect?", dSave:"Save", dSaved:"Saved. Thank you!",
+  r1:"Waste not separated", r2:"Mixed with plastic or chemicals", r3:"Waste already burned", r4:"Vendor not there", r5:"Too little waste",
+  // worker
+  wReceive:"Check delivered waste", wReceiveD:"Weigh and accept what arrived", wBatches:"Batches", wBatchesD:"Start and finish processing",
+  wNoneRecv:"Nothing waiting to be checked.", wBrought:"Brought", wAllGood:"All good", wPart:"Part is bad", wReject:"Reject all",
+  wGoodKg:"How many kg are good?", wNewBatch:"Start a new batch", wPickLines:"Choose the waste to put in the batch",
+  wStart:"Start batch", wFinish:"Finish batch", wProblem:"Report a problem", wWhatMade:"What did this batch make?",
+  wMadeKg:"kg made", wSaveFinish:"Save and finish", wNoReady:"No accepted waste is waiting for a batch.",
+  wActive:"Running batches", wInBatch:"kg in batch", wStarted:"Started", wAddStart:"Add waste and start",
+  p1:"Too wet", p2:"Temperature too low", p3:"Bad smell / wrong mix", p4:"Machine broken",
+  // statuses
+  "Requested":"Requested","Scheduled":"Scheduled","Delivered":"Delivered","Rejected - Request":"Rejected (request)","Rejected - On Site":"Rejected (on site)",
+  "Pending":"Pending","Accepted":"Accepted","Partially Accepted":"Partly accepted","Rejected":"Rejected",
+  "Completed":"Completed","In Progress":"In progress","Issue":"Issue","Planned":"Planned","Dispatched":"Dispatched","In Storage":"In storage",
+  kg:"kg"
+},
+ar: {
+  app:"نظام برمودة", appSub:"متابعة المخلفات حتى المنتج",
+  heroTag:"من المخلفات إلى الحصاد", heroTitle:"نظام دورة المخلفات - برمودة",
+  heroText:"نظام واحد يتابع المخلفات العضوية من طلب المورد حتى الجمع والاستلام والتصنيع والمنتج النهائي، ويحوّلها إلى مؤشرات أداء للإدارة.",
+  whoAreYou:"مين بيستخدم النظام؟",
+  roleManager:"المدير", roleManagerD:"لوحة المؤشرات والموافقات والتقارير",
+  roleVendor:"المورّد", roleVendorD:"اطلب جمع المخلفات وتابع الطلب",
+  roleDriver:"موظف الجمع", roleDriverD:"مشاويري وتسجيل الكيلوهات",
+  roleWorker:"عامل التصنيع", roleWorkerD:"فحص المخلفات وتشغيل الدفعات",
+  pickVendor:"اختار المزرعة / الشركة", pickDriver:"اختار اسمك", pickWorker:"اختار اسمك", pickManager:"اختار اسمك",
+  switchUser:"تغيير المستخدم", back:"→ رجوع", hello:"أهلاً",
+  flow1:"طلب المورد", flow2:"الجمع", flow3:"الاستلام", flow4:"التصنيع", flow5:"المنتج", flow6:"المؤشرات",
+  resetDemo:"إرجاع البيانات الأصلية", resetQ:"ترجّع كل البيانات للبيانات الأصلية؟", resetDone:"تم إرجاع البيانات",
+  vReq:"اطلب جمع مخلفات", vReqD:"قولنا عندك مخلفات إيه", vMine:"طلباتي", vMineD:"اعرف مخلفاتك وصلت فين",
+  vWhat:"عندك مخلفات إيه؟", vWhatD:"دوس على صورة أو أكتر", vSend:"ابعت الطلب", vSelected:"مختار",
+  vSent:"تم إرسال الطلب!", vSentD:"رقم طلبك", vSentD2:"برمودة هتكلمك تحدد يوم الجمع.",
+  vNone:"لسه مفيش طلبات.", stSent:"اتبعت", stSched:"اتحدد ميعاد", stCollected:"اتجمع", stDone:"اتستلم",
+  stRejected:"مرفوض", kgReceived:"كيلو اتستلم", driverLbl:"السواق", dateLbl:"التاريخ",
+  dToday:"مشاويري", dTodayD:"مخلفات لازم أجمعها", dHistory:"مشاوير خلصتها", dNone:"مفيش مشاوير دلوقتي. عاش!",
+  dCall:"اتصل", dPicked:"جمعت - اكتب الكيلو", dCant:"مش قادر أجمع", dEnterKg:"حمّلت كام كيلو؟",
+  dDeliver:"وصّلت للمصنع", dWhy:"ليه مش قادر تجمع؟", dSave:"حفظ", dSaved:"اتحفظ. شكراً!",
+  r1:"المخلفات مش متفرزة", r2:"فيها بلاستيك أو كيماويات", r3:"المخلفات اتحرقت", r4:"المورد مش موجود", r5:"الكمية قليلة",
+  wReceive:"افحص المخلفات اللي وصلت", wReceiveD:"اوزن واقبل اللي وصل", wBatches:"الدفعات", wBatchesD:"ابدأ وخلّص التصنيع",
+  wNoneRecv:"مفيش حاجة مستنية فحص.", wBrought:"وصل", wAllGood:"كله سليم", wPart:"جزء بايظ", wReject:"ارفض الكل",
+  wGoodKg:"كام كيلو سليم؟", wNewBatch:"ابدأ دفعة جديدة", wPickLines:"اختار المخلفات اللي هتدخل الدفعة",
+  wStart:"ابدأ الدفعة", wFinish:"خلّص الدفعة", wProblem:"بلّغ عن مشكلة", wWhatMade:"الدفعة طلّعت إيه؟",
+  wMadeKg:"كيلو اتعمل", wSaveFinish:"احفظ وخلّص", wNoReady:"مفيش مخلفات مقبولة مستنية دفعة.",
+  wActive:"دفعات شغالة", wInBatch:"كيلو في الدفعة", wStarted:"بدأت", wAddStart:"ضيف مخلفات وابدأ",
+  p1:"مبلولة زيادة", p2:"الحرارة واطية", p3:"ريحة وحشة / خلطة غلط", p4:"الماكينة عطلانة",
+  "Requested":"مطلوب","Scheduled":"اتحدد ميعاد","Delivered":"اتسلّم","Rejected - Request":"مرفوض (الطلب)","Rejected - On Site":"مرفوض (في الموقع)",
+  "Pending":"مستني","Accepted":"مقبول","Partially Accepted":"مقبول جزئياً","Rejected":"مرفوض",
+  "Completed":"خلصت","In Progress":"شغالة","Issue":"فيها مشكلة","Planned":"مخططة","Dispatched":"اتشحنت","In Storage":"في المخزن",
+  kg:"كيلو"
+}};
+
+/* Arabic waste-type names and icons (shown on the big vendor / worker tiles) */
+window.WT_AR = {WT01:"مصاصة القصب (باجاس)",WT02:"طينة مرشحات القصب",WT03:"سفير وأوراق القصب",WT04:"قش الأرز",WT05:"حطب القطن",WT06:"حطب الذرة",WT07:"جريد النخيل",WT08:"مخلفات الموز",WT09:"عروش الطماطم والخضار",WT10:"تفل الزيتون",WT11:"لب وقشر الفاكهة",WT12:"مخلفات تصنيع الخضار",WT13:"مخلفات سوق الخضار والفاكهة",WT14:"بواقي أكل المطابخ",WT15:"مخلفات الحدائق",WT16:"روث البقر",WT17:"روث الجاموس",WT18:"سبلة الدواجن",WT19:"روث الغنم والماعز",WT20:"نوى البلح"};
+window.WT_IC = {WT01:"🎋",WT02:"🪣",WT03:"🌾",WT04:"🌾",WT05:"🪵",WT06:"🌽",WT07:"🌴",WT08:"🍌",WT09:"🍅",WT10:"🫒",WT11:"🍊",WT12:"🥬",WT13:"🛒",WT14:"🍲",WT15:"🌿",WT16:"🐄",WT17:"🐃",WT18:"🐔",WT19:"🐐",WT20:"🌰"};
+/* Real Baramouda product names (baramouda.com) */
+window.PRODUCTS = [
+  {n:"Huma Plus",ic:"🟤"},{n:"Huma Plus Pro",ic:"🟫"},{n:"Fulvex",ic:"🧪"},{n:"Organic compost",ic:"🌱"},
+  {n:"Bio Spark",ic:"✨"},{n:"Brix Plus",ic:"🍯"},{n:"Bio Nitro Balance",ic:"💧"},{n:"Bio Nitrofix",ic:"🦠"}
+];
