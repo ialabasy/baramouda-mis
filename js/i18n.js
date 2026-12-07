@@ -110,3 +110,21 @@ Object.assign(window.I18N.ar,{
 });
 Object.assign(window.I18N.en,{ready:"Ready to process",readyD:"load(s) ready to process",wIssues:"Problems",wPlannedFor:"Planned for",wFixed:"Problem fixed – continue",wFixedNote:"Fixed earlier",wTooMuch:"Output cannot be more than the input:",pickupOn:"Pickup",dOnWay:"Saved – drive safe to Baramouda",wArriving:"Trucks on the way",wConfirm:"Truck arrived – weigh & check",wWeighCheck:"Weigh and check the waste",wWeigh:"Weight on the scale (kg)",wInspect:"Is it good for processing?",wSendProc:"Save – send good waste to processing",wSentProc:"Saved. Good waste sent to processing.",wNeedKg:"Enter the weight for every waste",wNeedCheck:"Choose good / part bad / reject for every waste"});
 Object.assign(window.I18N.ar,{ready:"جاهز للدفعة",readyD:"حمولات جاهزة للتصنيع",wIssues:"مشاكل",wPlannedFor:"مخططة يوم",wFixed:"المشكلة اتحلت – كمّل",wFixedNote:"اتحلت قبل كده",wTooMuch:"الناتج مينفعش يكون أكتر من الداخل:",pickupOn:"ميعاد الجمع",dOnWay:"اتحفظ – توصل بالسلامة",wArriving:"عربيات في الطريق",wConfirm:"العربية وصلت – اوزن وافحص",wWeighCheck:"اوزن وافحص المخلفات",wWeigh:"الوزن على الميزان (كيلو)",wInspect:"تنفع للتصنيع؟",wSendProc:"احفظ – ابعت السليم للتصنيع",wSentProc:"اتحفظ. السليم راح للتصنيع.",wNeedKg:"اكتب الوزن لكل نوع",wNeedCheck:"اختار سليم / جزء بايظ / ارفض لكل نوع"});
+Object.assign(window.I18N.en,{tDash:"My dashboard",dbVendor:"Your waste with Baramouda",dbDriver:"Your pickups",dbRecv:"Plant receiving",dbProc:"Plant production",
+ dbSent:"waste sent",dbAcc:"accepted",dbReqs:"requests",dbQuality:"Quality of your waste",dbQualityD:"Share of your waste that passed inspection",dbTarget:"Target",
+ dbByType:"Accepted kg by waste type",dbMonth:"Waste per month",dbMadeInto:"Your waste became",dbMadeIntoD:"Baramouda products made in batches that used your waste",
+ dbDone:"pickups done",dbKgCol:"collected",dbCant:"couldn't collect",dbSuccess:"Pickup success",dbSuccessD:"Pickups collected out of all assigned and attempted",
+ dbNext:"Next pickup",dbNoNext:"No pickup scheduled",dbPerMonth:"Pickups per month",dbTopV:"Vendors you serve most",
+ dbLoads:"loads checked",dbWeighed:"weighed",dbWaiting:"trucks on the way",dbAccRate:"Acceptance rate",dbAccRateD:"Accepted kg out of all weighed kg",dbRejType:"Rejected kg by waste type",
+ dbRunning:"batches running",dbFinished:"batches finished",dbProduced:"produced",dbYield:"Average yield",dbYieldD:"Product kg out of waste kg, finished batches",
+ dbDays:"Average days per batch",dbDaysD:"Lower is better",dbBatchY:"Yield of recent batches",dbByProd:"kg produced by product",days:"days",
+ dbOk:"On target",dbLow:"Below target",dbNone:"Nothing yet"});
+Object.assign(window.I18N.ar,{tDash:"لوحتي",dbVendor:"مخلفاتك مع برمودة",dbDriver:"مشاويرك",dbRecv:"استلام المصنع",dbProc:"إنتاج المصنع",
+ dbSent:"اللي بعته",dbAcc:"اتقبل",dbReqs:"طلبات",dbQuality:"جودة مخلفاتك",dbQualityD:"نسبة المخلفات اللي عدّت الفحص",dbTarget:"الهدف",
+ dbByType:"الكيلو المقبول حسب النوع",dbMonth:"المخلفات كل شهر",dbMadeInto:"مخلفاتك اتحولت لـ",dbMadeIntoD:"منتجات برمودة اللي اتعملت من دفعات فيها مخلفاتك",
+ dbDone:"مشوار خلص",dbKgCol:"اتجمع",dbCant:"ماتجمعش",dbSuccess:"نجاح المشاوير",dbSuccessD:"المشاوير اللي اتجمعت من كل اللي اتحاول",
+ dbNext:"المشوار الجاي",dbNoNext:"مفيش مشوار متحدد",dbPerMonth:"مشاوير كل شهر",dbTopV:"أكتر موردين بتروحلهم",
+ dbLoads:"حمولة اتفحصت",dbWeighed:"اتوزن",dbWaiting:"عربية في الطريق",dbAccRate:"نسبة القبول",dbAccRateD:"الكيلو المقبول من كل الكيلو الموزون",dbRejType:"الكيلو المرفوض حسب النوع",
+ dbRunning:"دفعة شغالة",dbFinished:"دفعة خلصت",dbProduced:"اتنتج",dbYield:"متوسط الناتج",dbYieldD:"كيلو المنتج من كيلو المخلفات، الدفعات اللي خلصت",
+ dbDays:"متوسط أيام الدفعة",dbDaysD:"الأقل أحسن",dbBatchY:"ناتج آخر الدفعات",dbByProd:"الكيلو المنتج حسب المنتج",days:"يوم",
+ dbOk:"في الهدف",dbLow:"تحت الهدف",dbNone:"لسه مفيش"});

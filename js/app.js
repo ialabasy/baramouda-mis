@@ -166,7 +166,7 @@ BM.step=(id,d)=>{const i=document.getElementById(id);i.value=Math.max(0,(Number(
 function keepY(fn){const y=window.scrollY;fn();render();window.scrollTo(0,y);}
 
 /* ---------------- VENDOR ---------------- */
-const VT=[["vendorHome","house","tHome"],["vendorRequest","plus","tNew"],["vendorMine","clipboard-list","tMine"]];
+const VT=[["vendorHome","house","tHome"],["vendorRequest","plus","tNew"],["vendorMine","clipboard-list","tMine"],["vendorDash","chart-column","tDash"]];
 VIEWS.vendorHome=()=>{const mine=db.Collection.filter(c=>c.VendorID_FK===S.uid);
  const open=mine.filter(c=>["Requested","Scheduled","Collected"].includes(c.CollectionStatus)).length;
  const kg=sum(db.CollectionWaste.filter(l=>mine.some(c=>c.CollectionID===l.CollectionID_FK)),l=>l.AcceptedQuantity);
@@ -201,7 +201,7 @@ VIEWS.vendorMine=()=>{const mine=db.Collection.filter(c=>c.VendorID_FK===S.uid).
  return fshell(VT,"vendorMine",`<div class="ftitle"><h2>${t("vMine")}</h2></div>${mine.length?mine.map(vCard).join(""):`<p class="mut">${t("vNone")}</p>`}`);};
 
 /* ---------------- DRIVER ---------------- */
-const DT=[["driverHome","truck","tPickups"],["driverHistory","clipboard-list","tHistory"]];
+const DT=[["driverHome","truck","tPickups"],["driverHistory","clipboard-list","tHistory"],["driverDash","chart-column","tDash"]];
 VIEWS.driverHome=()=>{const mine=db.Collection.filter(c=>c.EmployeeID_FK===S.uid&&c.CollectionStatus==="Scheduled");
  const all=db.Collection.filter(c=>c.EmployeeID_FK===S.uid);
  return fshell(DT,"driverHome",`<div class="stats3"><div><b>${mine.length}</b><span>${t("today")}</span></div><div><b>${all.filter(c=>["Collected","Delivered"].includes(c.CollectionStatus)).length}</b><span>${t("done")}</span></div><div><b>${(sum(db.CollectionWaste.filter(l=>all.some(c=>c.CollectionID===l.CollectionID_FK)),l=>l.ActualQuantity)/1000).toFixed(1)}t</b><span>${t("kgTotal")}</span></div></div>
@@ -229,7 +229,7 @@ BM.dReject=(cid,r)=>{if(!r)return;const c=C(cid);c.CollectionStatus="Rejected - 
 
 /* ---------------- PLANT WORKER ---------------- */
 const isProc=()=>{const e=byId("Employee","EmployeeID",S.uid);return !!e&&e.Role==="Processing Employee";};
-const wtb=()=>isProc()?[["workerHome","house","tHome"],["workerBatches","boxes","tBatches"]]:[["workerHome","house","tHome"],["workerReceive","inbox","tIntake"]];
+const wtb=()=>isProc()?[["workerHome","house","tHome"],["workerBatches","boxes","tBatches"],["workerDash","chart-column","tDash"]]:[["workerHome","house","tHome"],["workerReceive","inbox","tIntake"],["workerDash","chart-column","tDash"]];
 VIEWS.workerHome=()=>{const act=db.ProcessingBatch.filter(b=>b.ProcessingStatus!=="Completed");const P=pendingIntake().length,R=readyLines();
  if(!isProc()){const td=db.CollectionWaste.filter(l=>l.IntakeStatus!=="Pending"&&l.AcceptedQuantity!=null);
   return fshell(wtb(),"workerHome",`<div class="stats3"><div><b>${P}</b><span>${t("waiting")}</span></div><div><b>${R.length}</b><span>${t("ready")}</span></div><div><b>${n0(Math.round(sum(R,l=>l.AcceptedQuantity)))}</b><span>${t("kg")}</span></div></div>
@@ -317,6 +317,66 @@ VIEWS.managerHome=p=>{const tab=p.tab||"dash";const me=E(S.uid);const k=kpis();c
   <button class="icon-btn" title="Exceptions" onclick="BM.go('managerHome',{tab:'reports',rep:'exceptions'})">${ic("bell",18)}${ex?`<span class="dot-badge">${ex}</span>`:""}</button>
  </header>
  <main class="page">${(MV[tab]||MV.dash)(p)}</main></div></div>`;};
+/* ---------------- PERSONAL DASHBOARDS (field roles) ---------------- */
+const MN={en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],ar:["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]};
+const tons=v=>v>=1000?(v/1000).toFixed(1)+"t":n0(Math.round(v));
+function dMeter(icn,title,sub,v,target,higher=true,fmt){const ok=v==null?null:(higher?v>=target:v<=target);const f=fmt||(x=>(x*100).toFixed(0)+"%");
+ const w=v==null?0:Math.max(2,Math.min(100,(fmt?Math.min(1,v/(target*2)):v)*100)),tp=fmt?50:target*100;
+ return `<div class="fc dm"><div class="dm-h"><span class="ib">${ic(icn,18)}</span><div><b>${title}</b><small>${sub}</small></div></div>
+ <div class="dm-v">${v==null?"–":f(v)}${ok!=null?`<span class="st ${ok?"green":"red"}">${t(ok?"dbOk":"dbLow")}</span>`:""}</div>
+ <div class="dm-bar"><i class="${ok===false?"bad":""}" style="width:${w.toFixed(0)}%"></i><em style="inset-inline-start:${tp}%"></em></div>
+ <div class="dm-t">${t("dbTarget")}: ${f(target)}</div></div>`;}
+function dMonths(rows,unit){if(!rows.length)return `<p class="mut">${t("dbNone")}</p>`;const m=Math.max(1,...rows.map(r=>r[1]));
+ return `<div class="mb">${rows.map(([k,v])=>`<div><b>${unit==="kg"?tons(v):n0(v)}</b><span style="height:${Math.max(3,v/m*100).toFixed(0)}%"></span><small>${MN[S.lang==="ar"?"ar":"en"][+k.slice(5,7)-1]}</small></div>`).join("")}</div>`;}
+function dPbars(rows,cls){const m=Math.max(1,...rows.map(r=>r[1]));return `<div class="hb">${rows.map(r=>`<div class="r"><span>${esc(r[0])}</span><span class="tr"><i class="${cls||""}" style="width:${(r[1]/m*100).toFixed(1)}%"></i></span><b>${r[2]||n0(Math.round(r[1]))}</b></div>`).join("")}</div>`;}
+const dSec=(title,body,sub)=>`<div class="fc"><div class="sec-h" style="margin:0 0 ${sub?2:12}px">${title}</div>${sub?`<p class="mut" style="margin:0 0 12px;font-size:13px">${sub}</p>`:""}${body}</div>`;
+const byMonth=(arr,df,vf)=>group(arr.filter(x=>df(x)),x=>df(x).slice(0,7),vf).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
+
+VIEWS.vendorDash=()=>{const mine=db.Collection.filter(c=>c.VendorID_FK===S.uid),ids=mine.map(c=>c.CollectionID);
+ const L=db.CollectionWaste.filter(l=>ids.includes(l.CollectionID_FK)),W=L.filter(l=>l.ActualQuantity!=null);
+ const sent=sum(W,l=>l.ActualQuantity),acc=sum(W,l=>l.AcceptedQuantity);
+ const bids=[...new Set(L.map(l=>l.BatchID_FK).filter(Boolean))];const prods=[...new Set(db.RecycledProduct.filter(p=>bids.includes(p.BatchID_FK)).map(p=>p.ProductType))];
+ const mon=byMonth(W,l=>(C(l.CollectionID_FK).CollectionDate||C(l.CollectionID_FK).RequestDate),l=>l.AcceptedQuantity);
+ return fshell(VT,"vendorDash",`<div class="ftitle"><h2>${t("dbVendor")}</h2></div>
+ <div class="stats3"><div><b>${tons(sent)}</b><span>${t("dbSent")}</span></div><div><b>${tons(acc)}</b><span>${t("dbAcc")}</span></div><div><b>${mine.length}</b><span>${t("dbReqs")}</span></div></div>
+ ${dMeter("badge-check",t("dbQuality"),t("dbQualityD"),sent?acc/sent:null,1-TARGET.rejection)}
+ ${dSec(t("dbMonth"),dMonths(mon,"kg"))}
+ ${dSec(t("dbByType"),W.length?dPbars(group(W,l=>wtName(l.WasteTypeID_FK),l=>l.AcceptedQuantity).sort((a,b)=>b[1]-a[1])):`<p class="mut">${t("dbNone")}</p>`)}
+ ${dSec(t("dbMadeInto"),prods.length?`<div class="chips">${prods.map(p=>`<span>${ic("package",16)} ${esc(p)}</span>`).join("")}</div>`:`<p class="mut">${t("dbNone")}</p>`,t("dbMadeIntoD"))}`);};
+
+VIEWS.driverDash=()=>{const all=db.Collection.filter(c=>c.EmployeeID_FK===S.uid);
+ const done=all.filter(c=>["Collected","Delivered"].includes(c.CollectionStatus)),cant=all.filter(c=>c.CollectionStatus==="Rejected - On Site");
+ const kg=sum(db.CollectionWaste.filter(l=>done.some(c=>c.CollectionID===l.CollectionID_FK)),l=>l.ActualQuantity);
+ const nx=all.filter(c=>c.CollectionStatus==="Scheduled").sort((a,b)=>String(a.CollectionDate).localeCompare(String(b.CollectionDate)))[0];
+ const tries=done.length+cant.length;
+ return fshell(DT,"driverDash",`<div class="ftitle"><h2>${t("dbDriver")}</h2></div>
+ <div class="stats3"><div><b>${done.length}</b><span>${t("dbDone")}</span></div><div><b>${tons(kg)}</b><span>${t("dbKgCol")}</span></div><div><b>${cant.length}</b><span>${t("dbCant")}</span></div></div>
+ ${dMeter("truck",t("dbSuccess"),t("dbSuccessD"),tries?done.length/tries:null,.9)}
+ <div class="fc"><div class="sec-h" style="margin:0 0 8px">${t("dbNext")}</div>${nx?`<h3 style="margin:0">${esc(V(nx.VendorID_FK).VendorName)}</h3><div class="meta"><span>${ic("calendar",14)} ${fmtD(nx.CollectionDate)}</span><span>${ic("map-pin",14)} ${esc(V(nx.VendorID_FK).Location)}</span></div>`:`<p class="mut" style="margin:0">${t("dbNoNext")}</p>`}</div>
+ ${dSec(t("dbPerMonth"),dMonths(byMonth(done,c=>c.CollectionDate||c.RequestDate,()=>1)))}
+ ${dSec(t("dbTopV"),done.length?dPbars(group(done,c=>V(c.VendorID_FK).VendorName,()=>1).sort((a,b)=>b[1]-a[1]).slice(0,5)):`<p class="mut">${t("dbNone")}</p>`)}`);};
+
+VIEWS.workerDash=()=>{
+ if(!isProc()){const W=db.CollectionWaste.filter(l=>l.ActualQuantity!=null&&l.AcceptedQuantity!=null);
+  const wt=sum(W,l=>l.ActualQuantity),ac=sum(W,l=>l.AcceptedQuantity);const loads=new Set(W.map(l=>l.CollectionID_FK)).size;
+  const rej=group(W,l=>wtName(l.WasteTypeID_FK),l=>l.ActualQuantity-l.AcceptedQuantity).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const mon=byMonth(W,l=>C(l.CollectionID_FK).CollectionDate,l=>l.ActualQuantity);
+  return fshell(wtb(),"workerDash",`<div class="ftitle"><h2>${t("dbRecv")}</h2></div>
+ <div class="stats3"><div><b>${loads}</b><span>${t("dbLoads")}</span></div><div><b>${tons(wt)}</b><span>${t("dbWeighed")}</span></div><div><b>${arriving().length}</b><span>${t("dbWaiting")}</span></div></div>
+ ${dMeter("scale",t("dbAccRate"),t("dbAccRateD"),wt?ac/wt:null,1-TARGET.rejection)}
+ ${dSec(t("dbMonth"),dMonths(mon,"kg"))}
+ ${dSec(t("dbRejType"),rej.length?dPbars(rej,"bad"):`<p class="mut">${t("dbNone")}</p>`)}`);}
+ const B=db.ProcessingBatch,done=B.filter(b=>b.ProcessingStatus==="Completed"),run=B.filter(b=>b.ProcessingStatus!=="Completed");
+ const pin=sum(done,b=>b.QuantityProcessed),pout=sum(done,b=>outOf(b.BatchID));const ds=done.map(daysOf).filter(d=>d!=null);
+ const avgD=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:null;
+ const rec=done.slice().sort((a,b)=>String(b.EndDate).localeCompare(String(a.EndDate))).slice(0,6).map(b=>{const y=b.QuantityProcessed?outOf(b.BatchID)/b.QuantityProcessed:0;return [b.BatchID,y,(y*100).toFixed(0)+"%"];});
+ return fshell(wtb(),"workerDash",`<div class="ftitle"><h2>${t("dbProc")}</h2></div>
+ <div class="stats3"><div><b>${run.length}</b><span>${t("dbRunning")}</span></div><div><b>${done.length}</b><span>${t("dbFinished")}</span></div><div><b>${tons(sum(db.RecycledProduct,p=>p.QuantityProduced))}</b><span>${t("dbProduced")}</span></div></div>
+ ${dMeter("recycle",t("dbYield"),t("dbYieldD"),pin?pout/pin:null,TARGET.yield)}
+ ${dMeter("clock",t("dbDays"),t("dbDaysD"),avgD,TARGET.avgDays,false,x=>x.toFixed(1)+" "+t("days"))}
+ ${dSec(t("dbBatchY"),rec.length?dPbars(rec,"a"):`<p class="mut">${t("dbNone")}</p>`)}
+ ${dSec(t("dbByProd"),dPbars(group(db.RecycledProduct,p=>p.ProductType,p=>p.QuantityProduced).sort((a,b)=>b[1]-a[1]).slice(0,6)))}`);};
+
 const MV={};
 function kTile(icn,label,val,unit,target,ok,ratio,foot){return `<div class="k"><div class="h"><span class="ib">${ic(icn,16)}</span>${label}</div>
  <div class="v">${val}${unit?`<small>${unit}</small>`:""}</div>${ratio!=null?`<div class="meter"><i class="${ok===false?"bad":""}" style="width:${Math.max(2,Math.min(100,ratio*100)).toFixed(0)}%"></i></div>`:""}
