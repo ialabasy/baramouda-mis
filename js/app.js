@@ -37,7 +37,7 @@ function toast(m){document.querySelectorAll(".toast").forEach(x=>x.remove());con
 function go(view,p){S.view=view;S.p=p||{};saveS();render();window.scrollTo(0,0);}
 const BM=window.BM={go};
 const mark=(cls)=>`<span class="mark ${cls||""}"><img src="${LOGO_MARK}" alt="Baramouda" onerror="this.replaceWith(document.createTextNode('B'))"></span>`;
-const NOTE=`<span class="note">Student prototype · not an official Baramouda system</span>`;
+const NOTE=`<span class="note">Built by MOIS2101 Team 6 for Baramouda · AUC course project</span>`;
 
 /* ---------------- KPI engine (same definitions as the Access queries) ---------------- */
 function kpis(){
@@ -84,7 +84,7 @@ function render(){
 }
 BM.lang=()=>{S.lang=S.lang==="en"?"ar":"en";saveS();render();};
 BM.logout=()=>{S.role=null;S.uid=null;S.p={};go("signin",{});};
-BM.reset=()=>{const m=modal(`<h3>Reset demo data?</h3><p class="mut" style="margin:0">All changes made in this browser will be replaced by the original sample data (same as the MS Access database).</p><div class="mact"><button class="btn sec" data-x>Cancel</button><button class="btn" data-ok>Reset data</button></div>`);
+BM.reset=()=>{const m=modal(`<h3>Restore sample data?</h3><p class="mut" style="margin:0">All changes made in this browser will be replaced by the original sample data (same as the MS Access database).</p><div class="mact"><button class="btn sec" data-x>Cancel</button><button class="btn" data-ok>Reset data</button></div>`);
  m.querySelector("[data-ok]").onclick=()=>{db=clone(window.SEED);save();saveActs([]);TARGET=Object.assign({},TARGET_DEFAULT);try{localStorage.removeItem(TKEY);}catch(e){}m.remove();toast("Demo data reset");render();};};
 /* Performance review & corrective actions (system feature, kept outside the ERD/Access tables) */
 const AKEY="bmis_actions_v1";
@@ -126,7 +126,7 @@ function modal(html){const m=document.createElement("div");m.className="modal-bg
  m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-x]"))m.remove();});return m;}
 
 /* ================================================================ SIGN-IN */
-const ROLES=[["manager","layout-dashboard","Manager","Operations Manager / Coordinator"],["vendor","tractor","Vendor","Farm, factory or market"],["driver","truck","Collection","Pickup drivers"],["worker","factory","Plant","Receiving & processing staff"]];
+const ROLES=[["manager","layout-dashboard","Office","Operations Manager or Collection Coordinator"],["vendor","tractor","Vendor","Farm, factory or market"],["driver","truck","Collection","Pickup drivers"],["worker","factory","Plant","Receiving & processing staff"]];
 const RTXT={manager:["roleManager","roleManagerD"],vendor:["roleVendor","roleVendorD"],driver:["roleDriver","roleDriverD"],worker:["roleWorker","roleWorkerD"]};
 function accounts(r){if(r==="vendor")return db.Vendor.map(v=>[v.VendorID,v.VendorName+" — "+v.Location]);
  const roles={driver:["Collection Employee / Driver"],worker:["Receiving Employee","Processing Employee"],manager:["Operations Manager","Collection Coordinator"]}[r];
@@ -302,13 +302,20 @@ BM.wIssue=(bid,r)=>{const b=B(bid);b.ProcessingIssue=I18N.en[r];b.ProcessingStat
 /* ================================================================ MANAGER */
 const NAV=[["Operations",[["dash","layout-dashboard","Overview"],["requests","inbox","Approvals"],["collections","truck","Collections"],["processing","factory","Processing"],["products","package","Products"]]],
  ["Analytics",[["reports","chart-column","Reports"]]],["Master data",[["vendors","contact","Vendors"],["wastes","recycle","Waste types"],["employees","users","Employees"]]]];
-const TITLES={dash:["Operations","Overview"],requests:["Operations","Approvals"],collections:["Operations","Collections"],processing:["Operations","Processing batches"],products:["Operations","Recycled products"],reports:["Analytics","Reports"],vendors:["Master data","Vendors"],wastes:["Master data","Waste types"],employees:["Master data","Employees"]};
-VIEWS.managerHome=p=>{const tab=p.tab||"dash";const me=E(S.uid);const k=kpis();const ex=exceptions().length;
+const isCoord=()=>E(S.uid).Role==="Collection Coordinator";
+const CNAV=[["Collection desk",[["cdash","layout-dashboard","My desk"],["requests","inbox","Approvals"],["collections","truck","Collections"]]],
+ ["Analytics",[["reports","chart-column","Reports"]]],["Master data",[["vendors","contact","Vendors"],["wastes","recycle","Waste types"],["employees","users","Drivers & staff"]]]];
+const MNAV=NAV.map(([sec,items])=>[sec,items.filter(x=>x[0]!=="requests")]);
+const COORD_REPS=["collection","vendor","employee","monthly","rfm","exceptions"];
+const TITLES={cdash:["Collection desk","My desk"],dash:["Operations","Overview"],requests:["Operations","Approvals"],collections:["Operations","Collections"],processing:["Operations","Processing batches"],products:["Operations","Recycled products"],reports:["Analytics","Reports"],vendors:["Master data","Vendors"],wastes:["Master data","Waste types"],employees:["Master data","Employees"]};
+VIEWS.managerHome=p=>{const coord=isCoord(),nav=coord?CNAV:MNAV,allowed=nav.flatMap(x=>x[1]).map(x=>x[0]);
+ let tab=p.tab||(coord?"cdash":"dash");if(!allowed.includes(tab))tab=allowed[0];if(coord&&tab==="reports"&&p.rep&&!COORD_REPS.includes(p.rep))p={tab:"reports"};
+ const me=E(S.uid);const k=kpis();const ex=exceptions().length;
  return `<div class="shell"><aside class="rail">
  <div class="logo">${mark()}<span><b>Baramouda</b><small>Operations</small></span></div>
- <button class="nav-toggle" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">${ic((NAV.flatMap(x=>x[1]).find(x=>x[0]===tab)||[])[1]||"menu",17)}<span>${TITLES[tab][1]}</span>${ic("chevron-down",17)}</button>
- <div class="navlist">${NAV.map(([sec,items])=>`<div class="nav-sec">${sec.toUpperCase()}</div>${items.map(([id,i,l])=>`<button class="nav ${tab===id?"on":""}" onclick="BM.go('managerHome',{tab:'${id}'})">${ic(i,18)}<span>${l}</span>${id==="requests"&&k.open?`<span class="cnt">${k.open}</span>`:""}</button>`).join("")}`).join("")}
- <button class="nav" onclick="BM.reset()" style="margin-top:8px">${ic("rotate-ccw",18)}<span>Reset demo data</span></button></div>
+ <button class="nav-toggle" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">${ic((nav.flatMap(x=>x[1]).find(x=>x[0]===tab)||[])[1]||"menu",17)}<span>${TITLES[tab][1]}</span>${ic("chevron-down",17)}</button>
+ <div class="navlist">${nav.map(([sec,items])=>`<div class="nav-sec">${sec.toUpperCase()}</div>${items.map(([id,i,l])=>`<button class="nav ${tab===id?"on":""}" onclick="BM.go('managerHome',{tab:'${id}'})">${ic(i,18)}<span>${l}</span>${id==="requests"&&k.open?`<span class="cnt">${k.open}</span>`:""}</button>`).join("")}`).join("")}
+ ${coord?"":`<button class="nav" onclick="BM.reset()" style="margin-top:8px">${ic("rotate-ccw",18)}<span>Restore sample data</span></button>`}</div>
  <div class="rail-foot"><span class="av">${initials(me.EmployeeName)}</span><span><b>${esc(me.EmployeeName)}</b><span>${esc(me.Role)}</span></span><button class="icon-btn" title="Sign out" onclick="BM.logout()">${ic("log-out",16)}</button></div>
  ${NOTE}
  </aside><div>
@@ -399,7 +406,7 @@ MV.dash=()=>{const k=kpis();const me=E(S.uid);const hr=new Date().getHours();
  const okR=k.rejection<=TARGET.rejection,okC=k.completion>=TARGET.completion,okD=k.avgDays<=TARGET.avgDays,okY=k.yield>=TARGET.yield;
  const off=[!okR,!okC,!okD,!okY].filter(Boolean).length;
  const att=[
-  k.open?["requests","inbox","b",`${k.open} request${k.open===1?"":"s"} to approve`,"Schedule a pickup or reject"]:null,
+  k.open?["collections","inbox","b",`${k.open} request${k.open===1?"":"s"} waiting`,"With the collection coordinator"]:null,
   k.pendingIntake?["processing","scale","a",`${k.pendingIntake} load${k.pendingIntake===1?"":"s"} arriving at the plant`,"Waiting for weighing &amp; inspection"]:null,
   issues?["processing","triangle-alert","r",`${issues} batch${issues===1?"":"es"} with a problem`,"Waiting to be fixed"]:null,
   off?["dash","trending-down","r",`${off} KPI${off===1?"":"s"} off target`,openActs?`${openActs} corrective action${openActs===1?"":"s"} open`:"Assign a corrective action below"]:null
@@ -436,6 +443,27 @@ function tbl(h,rows,o){o=o||{};const num=o.num||[];
  ${o.foot?`<tfoot><tr>${o.foot.map((x,i)=>`<td class="${num.includes(i)?"n":""}">${esc(x)}</td>`).join("")}</tr></tfoot>`:""}</table></div>`;}
 const H=html=>({html});
 function segs(tab,cur,opts,extra){return `<div class="seg">${opts.map(([v,l,c])=>`<button class="${cur===v?"on":""}" onclick="BM.go('managerHome',Object.assign({tab:'${tab}',f:'${v}'},${JSON.stringify(extra||{}).replace(/"/g,"'")}))">${l}<span class="c">${c}</span></button>`).join("")}</div>`;}
+
+MV.cdash=()=>{const k=kpis(),me=E(S.uid),C=db.Collection,by=s=>C.filter(c=>c.CollectionStatus===s);const td=today();
+ const sched=by("Scheduled").sort((a,b)=>String(a.CollectionDate).localeCompare(String(b.CollectionDate)));
+ const mine=acts().filter(a=>a.emp===S.uid);const hr=new Date().getHours();
+ const rej=group(C.filter(c=>c.RejectionReason),c=>c.RejectionReason,()=>1).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const drv=db.Employee.filter(e=>e.Role==="Collection Employee / Driver").map(e=>[e.EmployeeName,C.filter(c=>c.EmployeeID_FK===e.EmployeeID&&["Scheduled","Collected"].includes(c.CollectionStatus)).length]).sort((a,b)=>b[1]-a[1]);
+ const ok=k.completion>=TARGET.completion;
+ return `<div class="ph"><div><h2>Good ${hr<12?"morning":hr<18?"afternoon":"evening"}, ${esc(me.EmployeeName.split(" ")[0])}</h2><p>Your collection desk: requests to approve, pickups, drivers and your KPI.</p></div><span class="sp"></span>
+ <button class="btn" onclick="BM.go('managerHome',{tab:'requests'})">${ic("inbox",16)} Approvals${k.open?` (${k.open})`:""}</button></div>
+ <div class="kgrid">${kTile("inbox","Waiting for approval",String(by("Requested").length),"",false,null,null,"New vendor requests")}
+ ${kTile("calendar","Pickups scheduled",String(sched.length),"",false,null,null,"Driver assigned")}
+ ${kTile("truck","On the way",String(by("Collected").length),"",false,null,null,"Going to the plant")}
+ ${kTile("truck","Collection completion",pct(k.completion),"",true,ok,k.completion,"Target "+TG.completion())}</div>
+ <div class="cards">
+ <div class="card c8"><div class="card-h"><h3>Upcoming pickups</h3><span class="sp"></span><span class="mut" style="font-size:12px">${sched.length}</span></div>
+ ${sched.length?tbl(["Collection","Vendor","Driver","Pickup date"],sched.map(c=>[{id:c.CollectionID},V(c.VendorID_FK).VendorName,E(c.EmployeeID_FK).EmployeeName||"–",c.CollectionDate?fmtD(c.CollectionDate):"–"])):`<div class="empty" style="border:0">No pickups scheduled</div>`}</div>
+ <div class="card c4"><div class="card-h"><h3>Driver workload</h3></div><div style="padding:14px 18px">${hbars(drv.slice(0,6))}</div></div>
+ <div class="card c6"><div class="card-h"><h3>Actions assigned to me</h3><span class="sp"></span><span class="mut" style="font-size:12px">${mine.filter(a=>a.status==="Open").length} open</span></div>
+ ${mine.length?tbl(["Corrective action","Due","Status",""],mine.map(a=>[a.action,a.due?fmtD(a.due):"–",H(st(a.status==="Open"?"Requested":"Delivered").replace(/>[^<]*</,">"+a.status+"<")),H(a.status==="Open"?`<button class="btn sec sm" onclick="BM.actDone('${a.id}')">${ic("check",14)} Done</button>`:"")])):`<div class="empty" style="border:0">No actions assigned to you</div>`}</div>
+ <div class="card c6"><div class="card-h"><h3>Top rejection reasons</h3></div><div style="padding:14px 18px">${rej.length?hbars(rej):`<p class="mut">None</p>`}</div></div>
+ </div>`;};
 
 MV.requests=()=>{const R=db.Collection.filter(c=>c.CollectionStatus==="Requested");const drivers=db.Employee.filter(e=>e.Role==="Collection Employee / Driver");
  const sch=db.Collection.filter(c=>c.CollectionStatus==="Scheduled");
@@ -540,7 +568,7 @@ MV.reports=p=>{if(p.rep&&REPORTS[p.rep]){const R=REPORTS[p.rep],x=R.run();
  <div class="rsum">${x.s.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
  ${tbl(x.h,x.r,{num:x.n,foot:x.f})}<div class="tfoot-note">Source: Baramouda operations data · same query logic as the MS Access report.</div></div>`;}
  return `<div class="ph"><div><h2>Reports</h2><p>Ten standard reports, calculated live from current operations data. Same definitions as the MS Access database.</p></div></div>
- <div class="rep-grid">${Object.entries(REPORTS).map(([k,R])=>`<button class="rep" onclick="BM.go('managerHome',{tab:'reports',rep:'${k}'})"><span class="ib">${ic(R.i,19)}</span><span><b>${esc(R.t)}</b><span>${esc(R.d)}</span></span></button>`).join("")}</div>`;};
+ <div class="rep-grid">${Object.entries(REPORTS).filter(([k])=>!isCoord()||COORD_REPS.includes(k)).map(([k,R])=>`<button class="rep" onclick="BM.go('managerHome',{tab:'reports',rep:'${k}'})"><span class="ib">${ic(R.i,19)}</span><span><b>${esc(R.t)}</b><span>${esc(R.d)}</span></span></button>`).join("")}</div>`;};
 BM.csv=k=>{const x=REPORTS[k].run();const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';const s=[x.h,...x.r,x.f].map(r=>r.map(q).join(",")).join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+s],{type:"text/csv"}));a.download="Baramouda_"+k+"_report.csv";document.body.appendChild(a);a.click();a.remove();};
 
