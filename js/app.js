@@ -10,9 +10,9 @@ let db,S;
 /* ---------------- storage ---------------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{db=JSON.parse(localStorage.getItem(KEY));}catch(e){db=null;}if(!db||!db.Vendor)db=clone(window.SEED);
- try{S=JSON.parse(localStorage.getItem(SKEY))||{};}catch(e){S={};}if(!S.lang)S.lang="en";}
+ try{S=JSON.parse(sessionStorage.getItem(SKEY)||localStorage.getItem(SKEY))||{};}catch(e){S={};}if(!S.lang)S.lang="en";}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
-function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
+function saveS(){const j=JSON.stringify(S);try{sessionStorage.setItem(SKEY,j);}catch(e){}try{localStorage.setItem(SKEY,j);}catch(e){}}
 
 /* ---------------- helpers ---------------- */
 const t=k=>(I18N[S.lang]&&I18N[S.lang][k])||I18N.en[k]||k;
@@ -501,7 +501,7 @@ BM.editWaste=wid=>{const w=wid?WT(wid):{};const a=x=>esc(x||"");const cats=[...n
 MV.employees=()=>`<div class="ph"><div><h2>Employees</h2><p>Staff and their roles in the waste lifecycle.</p></div></div>
  <div class="tw">${tbl(["ID","Name","Role","Phone","Collections assigned"],db.Employee.map(e=>[{id:e.EmployeeID},H(`<div class="who" style="display:flex;gap:10px;align-items:center"><span class="av" style="width:28px;height:28px;font-size:11px">${initials(e.EmployeeName)}</span>${esc(e.EmployeeName)}</div>`),e.Role,e.Phone,db.Collection.filter(c=>c.EmployeeID_FK===e.EmployeeID).length||""]),{num:[4]})}</div>`;
 
-/* ---------------- reports (same 9 as MS Access) ---------------- */
+/* ---------------- reports (same 10 as MS Access) ---------------- */
 const REPORTS={
  collection:{t:"Collection Performance",i:"truck",d:"Each collection with vendor, employee, dates, status and kg.",run(){const k=kpis();
   return {s:[["Requests",k.requests],["Delivered",k.delivered],["Completion",pct(k.completion)],["Collected kg",n0(k.collected)]],h:["Collection","Vendor","Employee","Requested","Collected","Status","Collected kg","Accepted kg","Rejection reason"],n:[6,7],
@@ -522,6 +522,14 @@ const REPORTS={
  monthly:{t:"Monthly Collection Trend",i:"calendar",d:"Requests, deliveries, rejections and kg per month.",run(){const ms=[...new Set(db.Collection.map(c=>c.RequestDate.slice(0,7)))].sort();const k=kpis();
   return {s:[["Months",ms.length],["Requests",k.requests],["Collected kg",n0(k.collected)]],h:["Month","Requests","Delivered","Rejected","Collected kg","Accepted kg"],n:[1,2,3,4,5],r:ms.map(m=>{const cs=db.Collection.filter(c=>c.RequestDate.slice(0,7)===m);const L=db.CollectionWaste.filter(l=>cs.some(c=>c.CollectionID===l.CollectionID_FK));return [m,cs.length,cs.filter(c=>c.CollectionStatus==="Delivered").length,cs.filter(c=>/^Rejected/.test(c.CollectionStatus)).length,n0(sum(L,l=>l.ActualQuantity)||null),n0(sum(L,l=>l.AcceptedQuantity)||null)];}),
    f:["TOTAL / KPI",k.requests,k.delivered,k.rejectedReq,n0(k.collected),n0(k.accepted)]};}},
+ rfm:{t:"Vendor RFM Analysis",i:"badge-check",d:"Recency, frequency and accepted kg per vendor, grouped into supplier segments.",run(){const td=today(),dd=a=>Math.round((new Date(td)-new Date(a))/864e5);
+  const base=db.Vendor.map(v=>{const cs=db.Collection.filter(c=>c.VendorID_FK===v.VendorID&&c.CollectionStatus==="Delivered");const last=cs.map(c=>c.CollectionDate).filter(Boolean).sort().pop();
+   const m=sum(db.CollectionWaste.filter(l=>cs.some(c=>c.CollectionID===l.CollectionID_FK)),l=>l.AcceptedQuantity);return {v,f:cs.length,r:last?dd(last):null,m};});
+  const seg=b=>b.f===0?"No delivery yet":b.r>90?"At risk":base.filter(x=>x.m>b.m).length<5?"Top supplier":"Regular";
+  const order={"Top supplier":0,"Regular":1,"At risk":2,"No delivery yet":3};const rows=base.map(b=>[seg(b),b.v.VendorID,b.v.VendorName,b.v.Location,b.r==null?"":b.r,b.f,b.f?n0(b.m):"",b]).sort((a,b)=>order[a[0]]-order[b[0]]||b[7].m-a[7].m).map(r=>r.slice(0,7));
+  const tot=sum(base,b=>b.m),cnt=s=>rows.filter(r=>r[0]===s).length,top=sum(base.filter(b=>seg(b)==="Top supplier"),b=>b.m);
+  return {s:[["Top suppliers",cnt("Top supplier")+" · "+pct(tot?top/tot:0)+" of kg"],["Regular",cnt("Regular")],["At risk (90+ days)",cnt("At risk")],["No delivery yet",cnt("No delivery yet")]],h:["Segment","Vendor ID","Vendor","Location","R: days since last delivery","F: deliveries","M: accepted kg"],n:[4,5,6],r:rows,
+   f:["TOTAL","",db.Vendor.length+" vendors","","",sum(base,b=>b.f),n0(tot)]};}},
  trace:{t:"Vendor → Product Traceability",i:"recycle",d:"Follows each vendor waste line through its batch to the products made.",run(){const r=[];db.CollectionWaste.filter(l=>l.BatchID_FK).forEach(l=>{const c=C(l.CollectionID_FK),b=B(l.BatchID_FK);const P=db.RecycledProduct.filter(p=>p.BatchID_FK===b.BatchID);(P.length?P:[null]).forEach(p=>r.push([V(c.VendorID_FK).VendorName,c.CollectionID,WT(l.WasteTypeID_FK).WasteTypeName,n0(l.AcceptedQuantity),b.BatchID,b.ProcessingStatus,p?p.ProductID:"",p?p.ProductType:"",p?n0(p.QuantityProduced):""]));});
   r.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[6].localeCompare(b[6]));
   return {s:[["Trace lines",r.length],["Vendors traced",new Set(r.map(x=>x[0])).size],["Batches",new Set(r.map(x=>x[4])).size]],h:["Vendor","Collection","Waste type","Line accepted kg","Batch","Batch status","Product ID","Product","Batch product kg"],n:[3,8],r,f:["Trace lines: "+r.length,"","","","","","","",""]};}}
@@ -531,12 +539,18 @@ MV.reports=p=>{if(p.rep&&REPORTS[p.rep]){const R=REPORTS[p.rep],x=R.run();
  <div class="tw"><div class="rhead"><img src="${LOGO_FULL}" alt="Baramouda" style="height:54px" onerror="this.style.display='none'"><div style="border-inline-start:1px solid var(--line);padding-inline-start:14px"><h3>${esc(R.t)} Report</h3><p>${esc(R.d)} · Generated ${fmtD(today())} by ${esc(E(S.uid).EmployeeName)}</p></div></div>
  <div class="rsum">${x.s.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
  ${tbl(x.h,x.r,{num:x.n,foot:x.f})}<div class="tfoot-note">Source: Baramouda operations data · same query logic as the MS Access report.</div></div>`;}
- return `<div class="ph"><div><h2>Reports</h2><p>Nine standard reports, calculated live from current operations data. Same definitions as the MS Access database.</p></div></div>
+ return `<div class="ph"><div><h2>Reports</h2><p>Ten standard reports, calculated live from current operations data. Same definitions as the MS Access database.</p></div></div>
  <div class="rep-grid">${Object.entries(REPORTS).map(([k,R])=>`<button class="rep" onclick="BM.go('managerHome',{tab:'reports',rep:'${k}'})"><span class="ib">${ic(R.i,19)}</span><span><b>${esc(R.t)}</b><span>${esc(R.d)}</span></span></button>`).join("")}</div>`;};
 BM.csv=k=>{const x=REPORTS[k].run();const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';const s=[x.h,...x.r,x.f].map(r=>r.map(q).join(",")).join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+s],{type:"text/csv"}));a.download="Baramouda_"+k+"_report.csv";document.body.appendChild(a);a.click();a.remove();};
 
 /* ---------------- boot ---------------- */
 load();render();
+/* Live updates: every open tab/window of this browser shares one database; when another tab saves, this one refreshes. */
+let pendingSync=false;const busy=()=>document.querySelector(".modal-bg,.drawer,.ovl")||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"");
+function syncNow(){pendingSync=false;try{const d=JSON.parse(localStorage.getItem(KEY));db=d&&d.Vendor?d:clone(window.SEED);}catch(e){}render();}
+window.addEventListener("storage",e=>{if(e.key!==KEY&&e.key!==AKEY&&e.key!==null)return;if(busy()){pendingSync=true;return;}syncNow();});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingSync&&!busy())syncNow();},50));
+document.addEventListener("click",()=>setTimeout(()=>{if(pendingSync&&!busy())syncNow();},50));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".ovl,.drawer,.modal-bg").forEach(x=>x.remove());});
 })();
