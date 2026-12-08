@@ -66,7 +66,7 @@ function exceptions(){const x=[];
  db.ProcessingBatch.filter(b=>b.ProcessingIssue).forEach(b=>x.push({type:"Processing issue",id:b.BatchID,src:"Batch "+b.BatchID,date:b.StartDate,kg:b.QuantityProcessed,status:b.ProcessingStatus,reason:b.ProcessingIssue}));
  return x.sort((a,b)=>a.type.localeCompare(b.type)||String(a.date).localeCompare(String(b.date)));}
 const arriving=()=>db.Collection.filter(c=>c.CollectionStatus==="Collected");
-function addDays(d,n){const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);}
+function addDays(d,n){const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");}
 const pendingIntake=()=>db.CollectionWaste.filter(l=>C(l.CollectionID_FK).CollectionStatus==="Collected");
 const readyLines=()=>db.CollectionWaste.filter(l=>l.AcceptedQuantity>0&&!l.BatchID_FK);
 
@@ -77,7 +77,7 @@ function render(){
  document.documentElement.lang=fieldAr||(!S.role&&S.lang==="ar")?"ar":"en";
  document.documentElement.dir=fieldAr||(!S.role&&S.lang==="ar")?"rtl":"ltr";
  let v=S.view||"signin";
- if(!S.role&&v!=="signin")v="signin";
+ if(!S.role&&v!=="signin"&&v!=="vendorRegister")v="signin";
  if(S.role&&!v.startsWith(S.role))v=S.role+"Home";
  S.view=v;document.title=S.role==="manager"?"Baramouda Operations":"Baramouda";
  $app.innerHTML=(VIEWS[v]||VIEWS.signin)(S.p||{});
@@ -143,9 +143,33 @@ VIEWS.signin=p=>{const r=p.role||"manager";
    <label class="lbl" for="acc">${t("account")}</label>
    <select class="in" id="acc"><option value="">${t("chooseAcc")}</option>${accounts(r).map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join("")}</select>
    <button class="btn" onclick="BM.login('${r}')">${t("cont")} ${ic("arrow-right",17).replace('class="i"','class="i flip"')}</button>
+   <div class="si-reg"><span>${t("regQ")}</span><button class="btn sec" onclick="BM.go('vendorRegister',{})">${ic("tractor",16)} ${t("regBtn")}</button></div>
   </div>
  </section></div>`;};
 BM.login=r=>{const v=document.getElementById("acc").value;if(!v){toast(t("chooseAcc"));return;}S.role=r;S.uid=v;go(r+"Home",{});};
+
+VIEWS.vendorRegister=p=>{const sel=p.sel||[];const a=x=>esc((p.f||{})[x]||"");
+ return `<div class="signin"><section class="si-form"><div class="si-top"><button class="btn sec sm" onclick="BM.go('signin',{role:'vendor'})">${ic("arrow-left",15).replace('class="i"','class="i flip"')} ${t("back")}</button><span class="sp"></span><button class="btn sec sm" onclick="BM.lang()">${ic("languages",15)} ${S.lang==="en"?"العربية":"English"}</button></div>
+ <div class="si-card reg"><img class="logo-img" src="${LOGO_FULL}" alt="Baramouda" onerror="this.style.display='none'">
+ <h2>${t("regTitle")}</h2><p class="mut" style="margin:-6px 0 6px">${t("regSub")}</p>
+ <label class="lbl">${t("regName")} *</label><input class="in" id="rg_n" value="${a("n")}" placeholder="${t("regNameP")}">
+ <label class="lbl">${t("regLoc")} *</label><input class="in" id="rg_l" value="${a("l")}" placeholder="${t("regLocP")}">
+ <label class="lbl">${t("regContact")} *</label><input class="in" id="rg_c" value="${a("c")}">
+ <label class="lbl">${t("regPhone")} *</label><input class="in" id="rg_p" type="tel" inputmode="tel" value="${a("p")}" placeholder="01xxxxxxxxx">
+ <label class="lbl">${t("regEmail")}</label><input class="in" id="rg_e" type="email" value="${a("e")}">
+ <label class="lbl">${t("regWaste")}</label>
+ <div class="pics sm">${db.WasteType.map(w=>`<button class="pic-t ${sel.includes(w.WasteTypeID)?"on":""}" onclick="BM.rgTog('${w.WasteTypeID}')">${pic(w.WasteTypeID)}${esc(wtName(w.WasteTypeID))}</button>`).join("")}</div>
+ <button class="btn" onclick="BM.register()">${ic("check",17)} ${t("regBtnGo")}</button></div></section></div>`;};
+BM.rgKeep=()=>{S.p.f={n:rgv("n"),l:rgv("l"),c:rgv("c"),p:rgv("p"),e:rgv("e")};};
+const rgv=k=>{const el=document.getElementById("rg_"+k);return el?el.value.trim():"";};
+BM.rgTog=id=>{BM.rgKeep();keepY(()=>{const s=S.p.sel=S.p.sel||[];const i=s.indexOf(id);i>=0?s.splice(i,1):s.push(id);});};
+BM.register=()=>{BM.rgKeep();const f=S.p.f;
+ if(!f.n||!f.l||!f.c||!f.p){toast(t("regNeed"));return;}
+ if(!/^0?1[0125]\d{8}$/.test(f.p.replace(/\s|-/g,""))){toast(t("regBadPhone"));return;}
+ if(db.Vendor.some(v=>v.Phone.replace(/\s|-/g,"")===f.p.replace(/\s|-/g,""))){toast(t("regExists"));return;}
+ const vid=nextId("Vendor","VendorID","V",3);
+ db.Vendor.push({VendorID:vid,VendorName:f.n,Location:f.l,ContactName:f.c,Phone:f.p,Email:f.e||"",RegisteredDate:today(),WasteTypesOffered:(S.p.sel||[]).slice()});
+ save();S.role="vendor";S.uid=vid;go("vendorHome",{});toast(t("regDone")+" · "+vid);};
 
 /* ================================================================ FIELD APP SHELL */
 function fshell(tabs,active,body){
@@ -179,11 +203,25 @@ VIEWS.vendorHome=()=>{const mine=db.Collection.filter(c=>c.VendorID_FK===S.uid);
 VIEWS.vendorRequest=p=>{const sel=p.sel||[];
  return fshell(VT,"vendorRequest",`<div class="ftitle">${back("vendorHome")}<h2>${t("vWhat")}</h2></div><p class="fsub">${t("vWhatD")}</p>
  <div class="pics">${db.WasteType.map(w=>`<button class="pic-t ${sel.includes(w.WasteTypeID)?"on":""}" onclick="BM.vTog('${w.WasteTypeID}')">${pic(w.WasteTypeID)}${esc(wtName(w.WasteTypeID))}${S.lang==="ar"?`<small>${esc(w.WasteTypeName)}</small>`:""}</button>`).join("")}</div>
- <button class="fbtn sticky" ${sel.length?"":"disabled"} onclick="BM.vSend()">${ic("check",22)} ${t("vSend")}${sel.length?` (${sel.length})`:""}</button>`);};
+ <button class="fbtn sticky" ${sel.length?"":"disabled"} onclick="BM.go('vendorDetails',{sel:${JSON.stringify(sel).replace(/"/g,"'")}})">${t("vNext")}${sel.length?` (${sel.length})`:""} ${ic("arrow-right",20).replace('class="i"','class="i flip"')}</button>`);};
+VIEWS.vendorDetails=p=>{const sel=p.sel||[];if(!sel.length)return VIEWS.vendorRequest({});const est=p.est||{};const d=p.date||addDays(today(),2);
+ const chips=[[1,t("vTomorrow")],[3,t("vIn3")],[7,t("vNextWeek")]];
+ return fshell(VT,"vendorRequest",`<div class="ftitle"><button class="back" onclick="BM.go('vendorRequest',{sel:${JSON.stringify(sel).replace(/"/g,"'")}})" aria-label="${t("back")}">${ic("arrow-left",20).replace('class="i"','class="i flip"')}</button><h2>${t("vDetails")}</h2></div><p class="fsub">${t("vDetailsD")}</p>
+ <div class="fc"><p style="font-weight:700;margin:0 0 10px">${ic("calendar",18)} ${t("vDate")}</p>
+  <div class="f3" style="margin-bottom:10px">${chips.map(([n,l])=>`<button class="fbtn ${d===addDays(today(),n)?"":"sec"}" onclick="BM.vDate(${n})">${l}</button>`).join("")}</div>
+  <input class="in big-in" type="date" id="vdate" min="${addDays(today(),1)}" value="${d}" onchange="BM.vKeep()"></div>
+ ${sel.map(w=>`<div class="fc"><ul class="wl" style="margin:0"><li style="border:0;padding-top:0">${pic(w)}<b style="margin:0;font-size:17px">${esc(wtName(w))}</b></li></ul>
+  <p style="font-weight:700;margin:6px 0 0">${t("vEst")}</p>${qty("est_"+w,est[w]==null?null:est[w])}</div>`).join("")}
+ <button class="fbtn sticky" onclick="BM.vSend()">${ic("check",22)} ${t("vSend")}</button>`);};
+BM.vKeep=()=>{const p=S.p;p.est=p.est||{};(p.sel||[]).forEach(w=>{const el=document.getElementById("est_"+w);if(el&&el.value!=="")p.est[w]=Number(el.value);});const dv=document.getElementById("vdate");if(dv)p.date=dv.value;};
+BM.vDate=n=>{BM.vKeep();S.p.date=addDays(today(),n);keepY(()=>{});};
 BM.vTog=id=>keepY(()=>{const s=S.p.sel=S.p.sel||[];const i=s.indexOf(id);i>=0?s.splice(i,1):s.push(id);});
-BM.vSend=()=>{const sel=S.p.sel||[];if(!sel.length)return;const cid=nextId("Collection","CollectionID","C",3);
- db.Collection.push({CollectionID:cid,VendorID_FK:S.uid,EmployeeID_FK:null,RequestDate:today(),CollectionDate:null,CollectionStatus:"Requested",RejectionReason:null});
- sel.forEach(w=>db.CollectionWaste.push({CollectionWasteID:nextId("CollectionWaste","CollectionWasteID","CW",3),CollectionID_FK:cid,WasteTypeID_FK:w,BatchID_FK:null,ActualQuantity:null,AcceptedQuantity:null,IntakeStatus:"Pending"}));
+BM.vSend=()=>{const sel=S.p.sel||[];if(!sel.length)return;BM.vKeep();const est=S.p.est||{},d=S.p.date;
+ if(sel.some(w=>!(est[w]>0))){toast(t("vNeedKg"));return;}
+ if(!d||d<addDays(today(),1)){toast(t("vNeedDate"));return;}
+ const cid=nextId("Collection","CollectionID","C",3);
+ db.Collection.push({CollectionID:cid,VendorID_FK:S.uid,EmployeeID_FK:null,RequestDate:today(),CollectionDate:null,CollectionStatus:"Requested",RejectionReason:null,PreferredDate:d});
+ sel.forEach(w=>db.CollectionWaste.push({CollectionWasteID:nextId("CollectionWaste","CollectionWasteID","CW",3),CollectionID_FK:cid,WasteTypeID_FK:w,BatchID_FK:null,ActualQuantity:null,AcceptedQuantity:null,IntakeStatus:"Pending",EstimatedQuantity:est[w]}));
  save();go("vendorSent",{cid});};
 VIEWS.vendorSent=p=>fshell(VT,"vendorRequest",`<div class="done"><div class="big">${ic("circle-check",44)}</div><h2>${t("vSent")}</h2><p class="mut">${t("vSentD")}</p><div class="ref">${esc(p.cid)}</div><p class="mut">${t("vSentD2")}</p></div>
  <button class="fbtn" onclick="BM.go('vendorMine',{})">${ic("clipboard-list",20)} ${t("vMine")}</button><button class="fbtn sec" onclick="BM.go('vendorHome',{})">${t("tHome")}</button>`);
@@ -193,8 +231,8 @@ function vSteps(c){const s=c.CollectionStatus;
  return `<div class="steps">${[["inbox","stSent"],["calendar","stSched"],["truck","stCollected"],["factory","stDone"]].map(([i,k],n)=>`<div class="${n<lv?"on":""}"><div class="d">${n<lv?ic("check",15):ic(i,15)}</div>${t(k)}</div>`).join("")}</div>`;}
 function vCard(c){const L=linesOf(c.CollectionID);const acc=sum(L,l=>l.AcceptedQuantity);
  return `<div class="fc"><div class="fc-h"><span class="id">${c.CollectionID}</span>${st(c.CollectionStatus)}</div>
- <div class="meta"><span>${ic("calendar",14)} ${fmtD(c.RequestDate)}</span>${c.CollectionStatus==="Scheduled"&&c.CollectionDate?`<span>${ic("truck",14)} ${t("pickupOn")} ${fmtD(c.CollectionDate)}</span>`:""}${c.EmployeeID_FK?`<span>${ic("truck",14)} ${esc(E(c.EmployeeID_FK).EmployeeName)}</span>`:""}</div>
- ${vSteps(c)}<ul class="wl">${L.map(l=>`<li>${pic(l.WasteTypeID_FK)}<span>${esc(wtName(l.WasteTypeID_FK))}</span><b>${l.AcceptedQuantity!=null?n0(l.AcceptedQuantity)+" "+t("kg"):l.ActualQuantity!=null?n0(l.ActualQuantity)+" "+t("kg"):""}</b></li>`).join("")}</ul>
+ <div class="meta"><span>${ic("calendar",14)} ${fmtD(c.RequestDate)}</span>${c.CollectionStatus==="Requested"&&c.PreferredDate?`<span>${ic("calendar",14)} ${t("wantedOn")} ${fmtD(c.PreferredDate)}</span>`:""}${c.CollectionStatus==="Scheduled"&&c.CollectionDate?`<span>${ic("truck",14)} ${t("pickupOn")} ${fmtD(c.CollectionDate)}</span>`:""}${c.EmployeeID_FK?`<span>${ic("truck",14)} ${esc(E(c.EmployeeID_FK).EmployeeName)}</span>`:""}</div>
+ ${vSteps(c)}<ul class="wl">${L.map(l=>`<li>${pic(l.WasteTypeID_FK)}<span>${esc(wtName(l.WasteTypeID_FK))}</span><b>${l.AcceptedQuantity!=null?n0(l.AcceptedQuantity)+" "+t("kg"):l.ActualQuantity!=null?n0(l.ActualQuantity)+" "+t("kg"):l.EstimatedQuantity?"~"+n0(l.EstimatedQuantity)+" "+t("kg"):""}</b></li>`).join("")}</ul>
  ${c.CollectionStatus==="Delivered"&&acc?`<div class="okline">${ic("circle-check",17)} ${n0(acc)} ${t("kgReceived")}</div>`:""}
  ${c.RejectionReason?`<div class="reason">${ic("circle-x",17)} ${esc(c.RejectionReason)}</div>`:""}</div>`;}
 VIEWS.vendorMine=()=>{const mine=db.Collection.filter(c=>c.VendorID_FK===S.uid).sort((a,b)=>b.RequestDate.localeCompare(a.RequestDate));
@@ -208,7 +246,7 @@ VIEWS.driverHome=()=>{const mine=db.Collection.filter(c=>c.EmployeeID_FK===S.uid
  <div class="ftitle"><h2>${t("dToday")}</h2></div>
  ${mine.length?mine.map(c=>{const v=V(c.VendorID_FK);return `<div class="fc"><div class="fc-h"><span class="id">${c.CollectionID}</span>${st(c.CollectionStatus)}</div>
   <h3>${esc(v.VendorName)}</h3><div class="meta"><span>${ic("map-pin",14)} ${esc(v.Location)}</span><span>${ic("user",14)} ${esc(v.ContactName)}</span><span>${ic("phone",14)} ${esc(v.Phone)}</span>${c.CollectionDate?`<span>${ic("calendar",14)} ${t("pickupOn")} ${fmtD(c.CollectionDate)}</span>`:""}</div>
-  <ul class="wl">${linesOf(c.CollectionID).map(l=>`<li>${pic(l.WasteTypeID_FK)}<span>${esc(wtName(l.WasteTypeID_FK))}</span></li>`).join("")}</ul>
+  <ul class="wl">${linesOf(c.CollectionID).map(l=>`<li>${pic(l.WasteTypeID_FK)}<span>${esc(wtName(l.WasteTypeID_FK))}</span>${l.EstimatedQuantity?`<b>~${n0(l.EstimatedQuantity)} ${t("kg")}</b>`:""}</li>`).join("")}</ul>
   <button class="fbtn" onclick="BM.dCollect('${c.CollectionID}')">${ic("truck",22)} ${t("dPicked")}</button>
   <div class="f2"><a class="fbtn sec" href="tel:${esc(v.Phone)}">${ic("phone",20)} ${t("dCall")}</a><button class="fbtn dan" onclick="BM.go('driverCant',{cid:'${c.CollectionID}'})">${ic("x",20)} ${t("dCant")}</button></div></div>`;}).join("")
  :`<div class="fc" style="text-align:center;padding:28px">${ic("badge-check",40)}<p style="font-size:17px;font-weight:600;margin:10px 0 0">${t("dNone")}</p></div>`}`);};
@@ -249,7 +287,7 @@ VIEWS.workerReceive=p=>{const A=arriving();
 VIEWS.workerCheck=p=>{const c=C(p.cid),m=p.m||{};const L=linesOf(p.cid);
  return fshell(wtb(),"workerReceive",`<div class="ftitle">${back("workerReceive")}<h2>${t("wWeighCheck")}</h2></div><p class="fsub">${c.CollectionID} · ${esc(V(c.VendorID_FK).VendorName)}</p>
  ${L.map(l=>{const k=l.CollectionWasteID,md=m[k]||"";return `<div class="fc"><ul class="wl" style="margin:0"><li style="border:0;padding-top:0">${pic(l.WasteTypeID_FK)}<b style="margin:0;font-size:17px">${esc(wtName(l.WasteTypeID_FK))}</b></li></ul>
-  <p style="font-weight:700;margin:6px 0 0">1 · ${t("wWeigh")}</p>${qty("w_"+k,null)}
+  <p style="font-weight:700;margin:6px 0 0">1 · ${t("wWeigh")}${l.EstimatedQuantity?` <span class="mut" style="font-weight:500">(${t("vendorSaid")} ~${n0(l.EstimatedQuantity)} ${t("kg")})</span>`:""}</p>${qty("w_"+k,null)}
   <p style="font-weight:700;margin:12px 0 6px">2 · ${t("wInspect")}</p>
   <div class="f3">${[["all","check","",t("wAllGood")],["part","triangle-alert","warn",t("wPart")],["none","x","dan",t("wReject")]].map(([v,i,cl,lb])=>`<button class="fbtn ${md===v?cl||"":"sec"}" onclick="BM.wMode('${k}','${v}')">${ic(i,18)} ${lb}</button>`).join("")}</div>
   ${md==="part"?`<p style="font-weight:700;margin:12px 0 0">${t("wGoodKg")}</p>${qty("g_"+k,null)}`:""}</div>`;}).join("")}
@@ -470,8 +508,8 @@ MV.requests=()=>{const R=db.Collection.filter(c=>c.CollectionStatus==="Requested
  return `<div class="ph"><div><h2>Approvals</h2><p>Review vendor pickup requests: schedule a pickup date and assign a driver, or reject with a reason (the vendor is notified).</p></div></div>
  <div class="appr">${R.length?R.map(c=>{const v=V(c.VendorID_FK);return `<div class="ap">
   <div class="who"><span class="av">${initials(v.VendorName)}</span><div class="cell2"><b>${esc(v.VendorName)} <span class="mut" style="font-weight:500">· ${c.CollectionID}</span></b><span>${ic("map-pin",13)} ${esc(v.Location)} · requested ${fmtD(c.RequestDate)} · ${esc(v.ContactName)} ${esc(v.Phone)}</span></div></div>
-  <div class="tags">${linesOf(c.CollectionID).map(l=>`<span class="tag">${WT_IC[l.WasteTypeID_FK]||""} ${esc(WT(l.WasteTypeID_FK).WasteTypeName)}</span>`).join("")}</div>
-  <div class="acts"><input class="in" type="date" id="pd_${c.CollectionID}" value="${addDays(today(),2)}" title="Pickup date"><select class="in" id="drv_${c.CollectionID}">${drivers.map(d=>`<option value="${d.EmployeeID}">${esc(d.EmployeeName)} · ${db.Collection.filter(x=>x.EmployeeID_FK===d.EmployeeID&&x.CollectionStatus==="Scheduled").length} open</option>`).join("")}</select>
+  <div class="tags">${linesOf(c.CollectionID).map(l=>`<span class="tag">${WT_IC[l.WasteTypeID_FK]||""} ${esc(WT(l.WasteTypeID_FK).WasteTypeName)}${l.EstimatedQuantity?` · ~${n0(l.EstimatedQuantity)} kg`:""}</span>`).join("")}${c.PreferredDate?`<span class="tag" style="background:#FDF4E7;color:#8A5A12">${ic("calendar",13)} Wants ${fmtD(c.PreferredDate)}</span>`:""}</div>
+  <div class="acts"><input class="in" type="date" id="pd_${c.CollectionID}" value="${c.PreferredDate&&c.PreferredDate>=today()?c.PreferredDate:addDays(today(),2)}" title="Pickup date"><select class="in" id="drv_${c.CollectionID}">${drivers.map(d=>`<option value="${d.EmployeeID}">${esc(d.EmployeeName)} · ${db.Collection.filter(x=>x.EmployeeID_FK===d.EmployeeID&&x.CollectionStatus==="Scheduled").length} open</option>`).join("")}</select>
    <button class="btn sm" onclick="BM.mApprove('${c.CollectionID}')">${ic("check",15)} Approve</button>
    <select class="in" id="rej_${c.CollectionID}"><option value="">Reject reason…</option><option>Below minimum pickup quantity (500 kg)</option><option>No truck available for the region this week</option><option>Waste type not accepted</option><option>Waste mixed with plastic and chemical containers</option></select>
    <button class="btn dan sm" onclick="BM.mReject('${c.CollectionID}')">${ic("x",15)} Reject</button></div></div>`;}).join("")
@@ -513,7 +551,7 @@ BM.dispatch=pid=>{const p=db.RecycledProduct.find(x=>x.ProductID===pid);p.Produc
 MV.vendors=p=>{const q=(p.q||"").toLowerCase();const Vs=db.Vendor.filter(v=>!q||(v.VendorName+" "+v.Location+" "+v.ContactName).toLowerCase().includes(q));
  return `<div class="ph"><div><h2>Vendors</h2><p>Farms, factories and collection points that supply organic waste.</p></div><span class="sp"></span><button class="btn" onclick="BM.addVendor()">${ic("plus",16)} Add vendor</button></div>
  <div class="tw"><div class="tbar"><label class="search">${ic("search",16)}<input class="in" value="${esc(p.q||"")}" placeholder="Search vendors…" onkeydown="if(event.key==='Enter')BM.go('managerHome',{tab:'vendors',q:this.value})"></label><span class="sp"></span><span class="mut" style="font-size:13px">${Vs.length} vendors · click a row to edit</span></div>
- ${tbl(["ID","Vendor","Location","Contact","Phone","Email","Waste types supplied","Requests","Accepted kg"],Vs.map(v=>{const cs=db.Collection.filter(c=>c.VendorID_FK===v.VendorID);const ls=db.CollectionWaste.filter(l=>cs.some(c=>c.CollectionID===l.CollectionID_FK));const wt=[...new Set(ls.map(l=>WT(l.WasteTypeID_FK).WasteTypeName))].join(", ");return [{id:v.VendorID},v.VendorName,v.Location,v.ContactName,v.Phone,v.Email,wt||"–",cs.length,n0(sum(ls,l=>l.AcceptedQuantity)||null)];}),{num:[7,8],click:i=>`BM.addVendor('${Vs[i].VendorID}')`})}</div>`;};
+ ${tbl(["ID","Vendor","Location","Contact","Phone","Email","Waste types supplied","Requests","Accepted kg"],Vs.map(v=>{const cs=db.Collection.filter(c=>c.VendorID_FK===v.VendorID);const ls=db.CollectionWaste.filter(l=>cs.some(c=>c.CollectionID===l.CollectionID_FK));const wt=[...new Set(ls.map(l=>WT(l.WasteTypeID_FK).WasteTypeName).concat((v.WasteTypesOffered||[]).map(w=>WT(w).WasteTypeName)))].join(", ");return [{id:v.VendorID},v.RegisteredDate?H(esc(v.VendorName)+` <span class="st amber" title="Registered ${fmtD(v.RegisteredDate)}">New</span>`):v.VendorName,v.Location,v.ContactName,v.Phone,v.Email,wt||"–",cs.length,n0(sum(ls,l=>l.AcceptedQuantity)||null)];}),{num:[7,8],click:i=>`BM.addVendor('${Vs[i].VendorID}')`})}</div>`;};
 BM.addVendor=vid=>{const v=vid?V(vid):{};const a=x=>esc(x||"");const m=modal(`<h3>${vid?"Edit vendor "+vid:"Add vendor"}</h3><div class="fgrid"><label class="field">Vendor name<input class="in" id="nv_n" value="${a(v.VendorName)}"></label><label class="field">Location<input class="in" id="nv_l" placeholder="City, Governorate" value="${a(v.Location)}"></label><label class="field">Contact name<input class="in" id="nv_c" value="${a(v.ContactName)}"></label><label class="field">Phone<input class="in" id="nv_p" value="${a(v.Phone)}"></label><label class="field" style="grid-column:1/-1">Email<input class="in" id="nv_e" value="${a(v.Email)}"></label></div><div class="mact"><button class="btn sec" data-x>Cancel</button><button class="btn" data-ok>Save vendor</button></div>`);
  m.querySelector("[data-ok]").onclick=()=>{const g=i=>m.querySelector(i).value.trim();if(!g("#nv_n")){toast("Vendor name is required");return;}const rec={VendorName:g("#nv_n"),Location:g("#nv_l"),ContactName:g("#nv_c"),Phone:g("#nv_p"),Email:g("#nv_e")};
   if(vid){Object.assign(V(vid),rec);save();m.remove();toast("Vendor "+vid+" updated");render();return;}

@@ -16,7 +16,7 @@ en: {
   // vendor
   vReq:"Request a pickup", vReqD:"Tell us what waste you have", vMine:"My requests", vMineD:"See where your waste is",
   vWhat:"What waste do you have?", vWhatD:"Tap one or more pictures", vSend:"Send request", vSelected:"selected",
-  vSent:"Request sent!", vSentD:"Your request number is", vSentD2:"Baramouda will call you to set the pickup day.",
+  vSent:"Request sent!", vSentD:"Your request number is", vSentD2:"Baramouda will confirm your pickup day and send a driver.",
   vNone:"You have no requests yet.", stSent:"Sent", stSched:"Pickup booked", stCollected:"Collected", stDone:"Received",
   stRejected:"Not accepted", kgReceived:"kg received", driverLbl:"Driver", dateLbl:"Date",
   // driver
@@ -53,7 +53,7 @@ ar: {
   resetDemo:"إرجاع البيانات الأصلية", resetQ:"ترجّع كل البيانات للبيانات الأصلية؟", resetDone:"تم إرجاع البيانات",
   vReq:"اطلب جمع مخلفات", vReqD:"قولنا عندك مخلفات إيه", vMine:"طلباتي", vMineD:"اعرف مخلفاتك وصلت فين",
   vWhat:"عندك مخلفات إيه؟", vWhatD:"دوس على صورة أو أكتر", vSend:"ابعت الطلب", vSelected:"مختار",
-  vSent:"تم إرسال الطلب!", vSentD:"رقم طلبك", vSentD2:"برمودة هتكلمك تحدد يوم الجمع.",
+  vSent:"تم إرسال الطلب!", vSentD:"رقم طلبك", vSentD2:"برمودة هتأكد يوم الجمع وتبعتلك عربية.",
   vNone:"لسه مفيش طلبات.", stSent:"اتبعت", stSched:"اتحدد ميعاد", stCollected:"اتجمع", stDone:"اتستلم",
   stRejected:"مرفوض", kgReceived:"كيلو اتستلم", driverLbl:"السواق", dateLbl:"التاريخ",
   dToday:"مشاويري", dTodayD:"مخلفات لازم أجمعها", dHistory:"مشاوير خلصتها", dNone:"مفيش مشاوير دلوقتي. عاش!",
@@ -128,3 +128,7 @@ Object.assign(window.I18N.ar,{tDash:"لوحتي",dbVendor:"مخلفاتك مع �
  dbRunning:"دفعة شغالة",dbFinished:"دفعة خلصت",dbProduced:"اتنتج",dbYield:"متوسط الناتج",dbYieldD:"كيلو المنتج من كيلو المخلفات، الدفعات اللي خلصت",
  dbDays:"متوسط أيام الدفعة",dbDaysD:"الأقل أحسن",dbBatchY:"ناتج آخر الدفعات",dbByProd:"الكيلو المنتج حسب المنتج",days:"يوم",
  dbOk:"في الهدف",dbLow:"تحت الهدف",dbNone:"لسه مفيش"});
+Object.assign(window.I18N.en,{vNext:"Next",vDetails:"When and how much?",vDetailsD:"Choose the day you want the pickup and about how many kg you have",vDate:"Pickup day you prefer",vTomorrow:"Tomorrow",vIn3:"In 3 days",vNextWeek:"Next week",vEst:"About how many kg?",vNeedKg:"Enter about how many kg for each waste type",vNeedDate:"Choose a pickup day from tomorrow on",wantedOn:"Wanted on",vendorSaid:"vendor said",
+ regQ:"New vendor?",regBtn:"Register as a vendor",regTitle:"Register as a vendor",regSub:"Farms, factories, markets and collection points can join Baramouda here",regName:"Farm or company name",regNameP:"e.g. El Nour Date Farm",regLoc:"Location",regLocP:"City, Governorate",regContact:"Contact person",regPhone:"Mobile number",regEmail:"Email (optional)",regWaste:"What waste do you usually have? (optional)",regBtnGo:"Create my account",regNeed:"Fill in name, location, contact person and mobile",regBadPhone:"Enter a valid Egyptian mobile number",regExists:"This mobile number is already registered – sign in instead",regDone:"Welcome to Baramouda"});
+Object.assign(window.I18N.ar,{vNext:"التالي",vDetails:"إمتى وكام كيلو؟",vDetailsD:"اختار اليوم اللي عايز العربية تيجي فيه وتقريباً عندك كام كيلو",vDate:"اليوم اللي تحبه",vTomorrow:"بكرة",vIn3:"بعد ٣ أيام",vNextWeek:"الأسبوع الجاي",vEst:"تقريباً كام كيلو؟",vNeedKg:"اكتب تقريباً كام كيلو لكل نوع",vNeedDate:"اختار يوم من بكرة أو بعد كده",wantedOn:"مطلوب يوم",vendorSaid:"المورد قال",
+ regQ:"مورد جديد؟",regBtn:"سجّل كمورد",regTitle:"سجّل كمورد",regSub:"المزارع والمصانع والأسواق ونقط التجميع يقدروا ينضموا لبرمودة من هنا",regName:"اسم المزرعة أو الشركة",regNameP:"مثلاً مزرعة النور للبلح",regLoc:"المكان",regLocP:"المدينة، المحافظة",regContact:"الشخص المسؤول",regPhone:"رقم الموبايل",regEmail:"الإيميل (اختياري)",regWaste:"عادةً عندك مخلفات إيه؟ (اختياري)",regBtnGo:"اعمل حسابي",regNeed:"اكتب الاسم والمكان والشخص المسؤول والموبايل",regBadPhone:"اكتب رقم موبايل مصري صحيح",regExists:"الرقم ده متسجل قبل كده – ادخل بحسابك",regDone:"أهلاً بيك في برمودة"});

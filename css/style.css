@@ -448,3 +448,11 @@ html[dir=rtl] .nav.on{box-shadow:inset -3px 0 0 var(--brand)}
   .sticky{max-width:380px}
 }
 @media (min-width:1500px){ .fbody{padding-inline:64px!important} }
+.si-reg{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.si-reg>span{color:var(--mut,#67756E);font-weight:600}
+.si-card.reg{max-width:560px}
+.si-card.reg .in{margin-bottom:4px}
+.pics.sm{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important;gap:8px;margin-bottom:14px}
+.pics.sm .pic-t{min-height:96px;font-size:13px}
+.big-in{width:100%;height:52px;font-size:18px;font-weight:700}
+.si-top{display:flex;align-items:center;gap:8px}
